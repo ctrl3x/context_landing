@@ -1,0 +1,98 @@
+# AGENTS.md
+
+Guidance for AI agents (and humans) working in this repository. Read this first.
+
+## What this project is
+
+`context_landing5` — a single-page marketing **landing** built from the Figma
+design file **«СП_»**. The goal is a pixel-faithful, responsive, dependency-free
+static page that can be opened directly in a browser or dropped onto any static
+host.
+
+- **Design source (Figma):** file `СП_` — https://www.figma.com/design/y2IF2MxYCIyuSLp0dO9M6V/ (`node-id=2579-4658`)
+- **Stack:** plain **HTML + CSS + vanilla JS** (no framework, no build step).
+- **Language of UI copy:** Russian (match the design exactly).
+
+## Golden rules
+
+1. **Never commit unless the user explicitly asks.** Commits are made only on
+   direct instruction. Work can be staged, but do not `git commit` on your own.
+2. **No build tooling / no dependencies** unless the user asks. Keep it openable
+   via `file://` and hostable as plain static files.
+3. **Match the design.** Colors, spacing, typography, and copy come from Figma.
+   When a value is unclear, check `docs/memory/design-notes.md` before inventing one.
+4. **Keep it accessible & responsive.** Semantic HTML, alt text, focus states,
+   and behaviour down to ~360px width are expected, not optional.
+5. **Record significant decisions** as ADRs in `docs/decisions/` and keep
+   `docs/memory/` current (see below).
+
+## Repository layout
+
+```
+.
+├── AGENTS.md              # this file
+├── README.md              # human-facing overview + how to run
+├── index.html             # the landing page
+├── assets/
+│   ├── css/               # stylesheets
+│   ├── js/                # scripts
+│   └── img/               # images, icons, fonts
+└── docs/
+    ├── decisions/         # Architecture/Design Decision Records (ADRs)
+    └── memory/            # project memory: context, design tokens, open questions
+```
+
+## How to work here
+
+### Running / previewing
+Open `index.html` in a browser, or serve the folder:
+
+```sh
+python3 -m http.server 5173     # then visit http://localhost:5173
+```
+
+### Making design changes
+1. Re-read the relevant Figma node via the `figma-bridge` MCP (use **targeted**
+   `get_node` calls — never pull the whole document, it can exceed the 16 MiB
+   bridge limit and disconnect the server).
+2. Extract exact colors/sizes into `docs/memory/design-notes.md` (tokens).
+3. Implement in HTML/CSS, reusing CSS custom properties for tokens.
+4. Verify visually against the design; check mobile widths.
+
+### Definition of done for a change
+- [ ] Matches the Figma design at desktop **and** mobile widths.
+- [ ] No console errors; works when opened as a static file.
+- [ ] Semantic, accessible markup; interactive elements are keyboard-reachable.
+- [ ] New tokens/decisions recorded in `docs/memory/` / `docs/decisions/`.
+- [ ] `docs/memory/state.md` updated (what changed, what's next).
+
+## Memory & decisions workflow
+
+- **`docs/decisions/`** — one Markdown file per meaningful decision, named
+  `NNNN-short-title.md` (see `docs/decisions/template.md`). Immutable once
+  accepted; supersede with a new record instead of rewriting history.
+- **`docs/memory/`** — living notes:
+  - `state.md` — current status, what's done, what's next.
+  - `design-notes.md` — extracted tokens, sections, and copy from Figma.
+  - `open-questions.md` — unresolved items / assumptions to confirm.
+
+Update these as part of the change, not afterwards.
+
+## Conventions
+
+- 2-space indentation; UTF-8; LF line endings (see `.editorconfig`).
+- CSS custom properties (design tokens) declared on `:root`.
+- BEM-ish class names, lowercase, hyphenated (e.g. `hero__title`).
+- Vanilla JS in `assets/js/`, no globals leaking — use an IIFE or `defer` module.
+- Prefer system font stack unless the design specifies a webfont; if a webfont is
+  required, self-host it in `assets/img/` (or `assets/fonts/`).
+
+## Git identity for this repo
+
+Commits must be authored as:
+
+```
+Elizaveta Konopyova <konoplyova.liza18@yandex.ru>
+```
+
+This is configured locally in `.git/config` — don't change it.

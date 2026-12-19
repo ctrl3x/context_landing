@@ -1,0 +1,18 @@
+# Decision Records (ADRs)
+
+One file per meaningful decision about architecture, tooling, or design.
+
+**Naming:** `NNNN-short-title.md` (zero-padded, e.g. `0001-static-html-css-js.md`).
+
+**Lifecycle:** a record is *Proposed* → *Accepted* → maybe *Superseded*.
+Records are **immutable** once accepted — to change a decision, add a new record
+and mark the old one `Superseded by NNNN`. Never rewrite history.
+
+Copy [`template.md`](./template.md) to start a new record.
+
+## Index
+
+| # | Title | Status |
+|---|-------|--------|
+| [0001](./0001-static-html-css-js.md) | Static HTML/CSS/JS, no framework | Accepted |
+| [0002](./0002-ai-ready-docs-and-memory.md) | AI-ready docs & project memory | Accepted |

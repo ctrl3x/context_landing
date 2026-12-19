@@ -1,0 +1,22 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local / secrets
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Optional tooling (kept out unless a build is introduced)
+node_modules/
+dist/
+
+# Local design/dev scratch (screenshots from Figma & headless renders)
+.figma-cache/

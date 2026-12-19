@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КОНТЕКСТ — быстрый способ проверить научный аргумент</title>
+  <meta name="description" content="КОНТЕКСТ — сервис, который объединяет ИИ-поиск и прозрачную оценку доказательств, чтобы помочь разобраться, что стоит за громким утверждением." />
+  <meta name="theme-color" content="#7d818a" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="КОНТЕКСТ — проверка научных утверждений" />
+  <meta property="og:description" content="Проверяйте утверждения. Изучайте источники." />
+  <meta property="og:locale" content="ru_RU" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arsenal:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="nav" id="top">
+    <nav class="nav__pill" aria-label="Основная навигация">
+      <a class="nav__logo" href="#hero" aria-label="КОНТЕКСТ — на главную"><span>[</span><span>]</span></a>
+      <span class="nav__divider" aria-hidden="true"></span>
+      <ul class="nav__links">
+        <li><a href="#about">О нас</a></li>
+        <li><a href="#advantages">Преимущества</a></li>
+        <li><a href="#faq">Вопросы</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ─────────────────────────── HERO ─────────────────────────── -->
+    <section class="hero" id="hero">
+      <div class="wrap hero__wrap">
+        <div class="hero__field" role="img" aria-label="Пример ввода: Проверяйте утверждения. Изучайте источники.">
+          <p class="hero__tagline">Проверяйте утверждения. Изучайте источники.<span class="caret" aria-hidden="true"></span></p>
+          <div class="hero__field-row">
+            <span class="hero__plus" aria-hidden="true">+</span>
+            <span class="chip">
+              <svg class="chip__icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 2v5h5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              Текстовый файл
+            </span>
+          </div>
+        </div>
+
+        <a class="btn btn--pill hero__cta" href="#advantages">
+          <span class="btn__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </span>
+          Проверить утверждение
+        </a>
+      </div>
+
+      <div class="hero__bottom">
+        <h1 class="hero__title">
+          <span class="brk">[</span><span class="hero__title-word">контекст</span><span class="brk">]</span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────── ABOUT ─────────────────────────── -->
+    <section class="about section--dark" id="about">
+      <div class="wrap about__wrap">
+        <span class="label">О нас</span>
+        <div class="about__content">
+          <h2 class="about__title"><span class="brand">КОНТЕКСТ</span> — быстрый способ проверить научный аргумент</h2>
+          <p class="about__subtitle">ИИ-поиск помогает найти исследования, а прозрачный скоринг — понять, на чём основана оценка</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────── ADVANTAGES ──────────────────────── -->
+    <section class="adv section--light" id="advantages">
+      <div class="wrap">
+        <span class="label label--dark">ПРЕИМУЩЕСТВА ПРОДУКТА</span>
+        <h2 class="h2 h2--sm">Научные данные, оценка доказательств и <span class="brand">КОНТЕКСТ</span></h2>
+        <p class="lead">Сервис объединяет ИИ-поиск и прозрачную оценку доказательств, чтобы помочь разобраться, что стоит за громким утверждением</p>
+
+        <div class="card card--adv" data-tabs="adv">
+          <div class="card__media">
+            <img class="card__img" data-media src="assets/img/adv-1.png" width="200" height="200" alt="Одно окно для проверки" />
+          </div>
+
+          <ul class="card__list" role="tablist" aria-label="Преимущества продукта">
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="true" class="tab is-active" data-tab="0">
+                <span class="tab__num">01/</span><span class="tab__label">одно окно для проверки</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab" data-tab="1">
+                <span class="tab__num">02/</span><span class="tab__label">ии-поиск</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab" data-tab="2">
+                <span class="tab__num">03/</span><span class="tab__label">скоринг</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab" data-tab="3">
+                <span class="tab__num">04/</span><span class="tab__label">понятный инструмент</span>
+              </button>
+            </li>
+          </ul>
+
+          <div class="card__text" role="tabpanel" data-text>
+            <p data-desc>Вставьте новость, цитату, статистику или громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и подготовит результат проверки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────────────────── TESTIMONIALS ────────────────────── -->
+    <section class="who section--black" id="audience">
+      <div class="wrap">
+        <div class="who__head">
+          <span class="label who__label">для кого</span>
+          <h2 class="h2 h2--center">Что говорят пользователи?</h2>
+          <p class="lead lead--center lead--dim">Отзывы собраны в ходе закрытого бета-тестирования</p>
+        </div>
+
+        <ul class="who__grid">
+          <li class="quote-card">
+            <div class="quote-card__head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div class="quote-card__meta">
+                <p class="quote-card__name">Читатель медиа</p>
+                <p class="quote-card__kind">отзыв</p>
+              </div>
+              <div class="rating" role="img" aria-label="Оценка 5 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span>
+              </div>
+            </div>
+            <p class="quote-card__text">« Информация появляется быстро, но разбираться в каждой новости времени нет »</p>
+          </li>
+
+          <li class="quote-card">
+            <div class="quote-card__head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div class="quote-card__meta">
+                <p class="quote-card__name">Школьник</p>
+                <p class="quote-card__kind">отзыв</p>
+              </div>
+              <div class="rating" role="img" aria-label="Оценка 3 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot"></span><span class="rating__dot"></span>
+              </div>
+            </div>
+            <p class="quote-card__text">« В интернете много недостоверных материалов, знаю, как отличить качественный источник от манипуляции »</p>
+          </li>
+
+          <li class="quote-card">
+            <div class="quote-card__head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div class="quote-card__meta">
+                <p class="quote-card__name">Блогер</p>
+                <p class="quote-card__kind">отзыв</p>
+              </div>
+              <div class="rating" role="img" aria-label="Оценка 5 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span>
+              </div>
+            </div>
+            <p class="quote-card__text">« Мне нужен надёжный источник, чтобы не потерять доверие аудитории »</p>
+          </li>
+
+          <li class="quote-card">
+            <div class="quote-card__head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div class="quote-card__meta">
+                <p class="quote-card__name">Читатель медиа</p>
+                <p class="quote-card__kind">отзыв</p>
+              </div>
+              <div class="rating" role="img" aria-label="Оценка 5 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span>
+              </div>
+            </div>
+            <p class="quote-card__text">« В научных статьях сталкивался с большим объёмом текста и недостатком практической выжимки »</p>
+          </li>
+
+          <li class="quote-card">
+            <div class="quote-card__head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div class="quote-card__meta">
+                <p class="quote-card__name">Читатель медиа</p>
+                <p class="quote-card__kind">отзыв</p>
+              </div>
+              <div class="rating" role="img" aria-label="Оценка 3 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot"></span><span class="rating__dot"></span>
+              </div>
+            </div>
+            <p class="quote-card__text">« Хотелось бы, чтобы каналы давали достаточно деталей сразу, чтобы экономить время »</p>
+          </li>
+
+          <li class="quote-card">
+            <div class="quote-card__head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div class="quote-card__meta">
+                <p class="quote-card__name">Студент</p>
+                <p class="quote-card__kind">отзыв</p>
+              </div>
+              <div class="rating" role="img" aria-label="Оценка 5 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span>
+              </div>
+            </div>
+            <p class="quote-card__text">« Громкий заголовок без деталей и без ссылок на первоисточники »</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── HOW IT WORKS ───────────────────── -->
+    <section class="how section--light" id="how">
+      <div class="wrap">
+        <span class="label label--dark">КАК РАБОТАЕТ СЕРВИС</span>
+        <h2 class="h2">От тезиса<br />к понятному выводу</h2>
+        <p class="lead"><span class="brand">КОНТЕКСТ</span> проверяет научные утверждения в 5 шагов</p>
+
+        <div class="card card--how" data-tabs="how">
+          <ul class="card__list card__list--steps" role="tablist" aria-label="Этапы проверки">
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="true" class="tab tab--step is-active" data-tab="0">
+                <span class="tab__num">01/05</span>
+                <span class="tab__check" aria-hidden="true"></span>
+                <span class="tab__label">ввод</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="1">
+                <span class="tab__num">02/05</span>
+                <span class="tab__check" aria-hidden="true"></span>
+                <span class="tab__label">поиск</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="2">
+                <span class="tab__num">03/05</span>
+                <span class="tab__check" aria-hidden="true"></span>
+                <span class="tab__label">данные</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="3">
+                <span class="tab__num">04/05</span>
+                <span class="tab__check" aria-hidden="true"></span>
+                <span class="tab__label">скоринг</span>
+              </button>
+            </li>
+            <li role="presentation">
+              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="4">
+                <span class="tab__num">05/05</span>
+                <span class="tab__check" aria-hidden="true"></span>
+                <span class="tab__label">вывод</span>
+              </button>
+            </li>
+          </ul>
+
+          <div class="card__media card__media--how">
+            <img class="card__img" data-media src="assets/img/step-1.png" width="256" height="256" alt="Ввод тезиса" />
+          </div>
+
+          <div class="card__text" role="tabpanel" data-text>
+            <p data-desc>Добавьте новость, цитату, статистику или научное утверждение, которое хотите проверить.</p>
+            <p data-desc2>Сервис принимает тезис в свободной форме и использует его как основу для поиска.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────── FAQ ────────────────────────── -->
+    <section class="faq section--light" id="faq">
+      <div class="wrap">
+        <span class="label label--dark">ВОПРОСЫ</span>
+        <h2 class="h2">Ваши вопросы. <span class="h2__muted">Наши ответы.</span></h2>
+
+        <div class="faq__grid">
+          <div class="faq__list">
+            <details class="faq-item" open>
+              <summary class="faq-item__q">
+                <span>Что можно проверить с помощью сервиса?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__a">
+                <p>Научные утверждения из новостей, статей и публикаций в соцсетях. Например, цитаты, статистику или заявления о результатах исследований.</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-item__q">
+                <span>Как формируется оценка?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__a">
+                <p>Оценка формируется по прозрачной шкале: сервис сопоставляет тезис с найденными исследованиями и показывает, подтверждают ли данные утверждение — от «подтверждено» до «недостаточно данных».</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-item__q">
+                <span>Какие результаты проверки можно получить?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__a">
+                <p>Вы получаете итоговую оценку, список источников и краткое объяснение по структуре: тезис → источник → метод → ограничение → вывод.</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-item__q">
+                <span>Можно ли посмотреть источники самостоятельно?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__a">
+                <p>Да. Все источники, на которые опирается проверка, доступны по ссылкам — вы можете открыть первоисточники и проверить выводы сами.</p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary class="faq-item__q">
+                <span>Можно ли полностью доверять результату?</span>
+                <span class="faq-item__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-item__a">
+                <p><span class="brand">КОНТЕКСТ</span> помогает быстрее разобраться в теме, но не заменяет ваше суждение. Рекомендуем сверяться с первоисточниками и учитывать контекст.</p>
+              </div>
+            </details>
+          </div>
+
+          <aside class="contact" id="contacts">
+            <h3 class="contact__title">Связаться с<br /><span class="brand">КОНТЕКСТ</span></h3>
+            <div class="contact__card">
+              <p class="contact__lead">Вопросы, предложения<br />и заявки на бета-тест</p>
+              <p class="contact__note">Мы отвечаем лично и используем контакт только для связи.</p>
+              <form class="contact__form" novalidate>
+                <label class="field">
+                  <span class="sr-only">Имя</span>
+                  <input type="text" name="name" placeholder="Имя*" required autocomplete="name" />
+                </label>
+                <label class="field">
+                  <span class="sr-only">Email</span>
+                  <input type="email" name="email" placeholder="Email*" required autocomplete="email" />
+                </label>
+                <label class="field">
+                  <span class="sr-only">Сообщение</span>
+                  <textarea name="message" rows="1" placeholder="Сообщение"></textarea>
+                </label>
+                <button type="submit" class="btn btn--outline">
+                  <span class="btn__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                  </span>
+                  Отправить
+                </button>
+                <p class="contact__done" hidden>Спасибо! Мы получили заявку и свяжемся с вами.</p>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─────────────────────────── FOOTER ─────────────────────────── -->
+  <footer class="footer">
+    <div class="wrap footer__top">
+      <ul class="footer__links">
+        <li><a href="#about">[ О нас ]</a></li>
+        <li><a href="#advantages">[ Преимущества продукта ]</a></li>
+        <li><a href="#audience">[ для кого ]</a></li>
+        <li><a href="#how">[ Как работает сервис ]</a></li>
+        <li><a href="#faq">[ Вопросы ]</a></li>
+      </ul>
+
+      <ul class="footer__socials">
+        <li>
+          <a class="social" href="#" aria-label="Телеграм">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 4 2.7 11.2c-.9.3-.9 1.5.1 1.8l4.5 1.4 1.7 5.1c.3.9 1.4 1 1.9.2l2.4-3.3 4.7 3.5c.7.5 1.7.1 1.9-.8L22.8 5c.2-.9-.8-1.7-1.8-1.3Z" fill="currentColor"/><path d="m9 14 8-7-6 8v3.5" fill="none" stroke="#0d0d0d" stroke-width="1.2" opacity=".55"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="social social--vk" href="#" aria-label="ВКонтакте">VK</a>
+        </li>
+        <li>
+          <a class="social" href="#" aria-label="Контекст">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" fill="currentColor"/></svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <h2 class="footer__wordmark">
+      <span class="brk">[</span><span class="footer__wordmark-word">контекст</span><span class="brk">]</span>
+    </h2>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

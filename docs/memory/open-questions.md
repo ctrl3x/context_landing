@@ -1,0 +1,22 @@
+# Open questions
+
+Unresolved items or assumptions to confirm with the user. Close entries as they
+are answered; move lasting answers into `design-notes.md` or an ADR.
+
+| # | Question | Status | Answer |
+|---|----------|--------|--------|
+| 1 | Design read of the landing sections | ✅ resolved | All `TV - …` frames on the `Desktop` frame read; copy, colors and illustrations extracted into `design-notes.md`. |
+| 2 | Are Figma illustrations exported into `assets/img/`? | ✅ resolved | Yes — 9 PNGs (2×): `adv-1…4.png`, `step-1…5.png`. |
+| 3 | Fonts | ✅ resolved | Design uses IBM Plex Mono + Roboto Mono + Arsenal; loaded from Google Fonts. *Self-hosting still optional.* |
+| 4 | FAQ answers for Q2–Q5 | 🟡 assumption | Only Q1's answer exists in the design; answers for «Как формируется оценка?», «Какие результаты…», «Можно ли посмотреть источники…», «Можно ли полностью доверять…» were **authored** to match the product. Confirm wording. |
+| 5 | Mobile advantage/steps behaviour | 🟡 assumption | The `Phone` frame stacks **all** advantage/step items; this build keeps a single-active **tab** at every width. Confirm whether mobile should show all items. |
+| 6 | Interactive states (hover, focus, tab switching, form submit) | ⚪ open | Not defined in the design — sensible defaults implemented; confirm desired behaviour. |
+| 7 | Hero tagline case | 🟡 assumption | Text node is ALL-CAPS but the rendered design shows sentence case; used sentence case «Проверяйте утверждения. Изучайте источники.». |
+| 8 | Form destination (email / CRM / backend) | ⚪ open | Form is a client-side demo (no network). Where should submissions go? |
+| 9 | Hosting target (GitHub Pages / Netlify / other) | ⚪ open | — |
+| 10 | Offline fonts | ⚪ open | Self-host the webfonts instead of Google Fonts CDN? |
+| 11 | Testimonial grid width | 🟡 assumption | In the design each card is **452px** and three columns overflow the 1280 frame (bleed off the right edge). The build fits 3 columns inside the viewport (~373px cards) instead of bleeding. Confirm this adaptation. |
+| 12 | Low-contrast label / nav text | 🟡 assumption | The design renders white text on a light-grey block (`#7d818a` ≈52 %) for section labels and on the light nav pill — roughly 2:1 contrast (fails WCAG AA). Kept faithful to the design; say the word and it can be darkened. |
+| 13 | Hero divider line | ✅ resolved | The thin rule above the wordmark (`#9d9fa6`) is part of the design and is implemented. |
+
+Legend: 🔴 blocked · 🟡 assumption · ⚪ open · ✅ resolved

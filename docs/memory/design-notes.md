@@ -1,0 +1,100 @@
+# Design notes (from Figma «СП_»)
+
+Source: https://www.figma.com/design/y2IF2MxYCIyuSLp0dO9M6V/ — file **«СП_»**.
+The landing is the concatenation of the `TV - …` screens on the **`Desktop`**
+frame (`2579:4658`, 6480×4795); the mobile layout is the `Phone` frame
+(`2579:169658`, 414×11386).
+
+> Read warnings: `get_node` on the whole `Desktop` frame overflows the bridge
+> (>16 MiB). Always read **individual `TV - …` frames** or export screenshots.
+
+## Type system
+
+| Role | Family | Weight | Sizes used in the design |
+|------|--------|--------|--------------------------|
+| Headings, labels, nav, quotes, tabs | **IBM Plex Mono** | 400/500/600 | 12 → 167 (hero) |
+| Brackets `[ ]`, numbers `01/` | **Roboto Mono** | 400 | matches surrounding |
+| Body / lead / answers | **Arsenal** | 400 | 16 → 20 |
+
+Type scale (design px): hero wordmark **167** (brackets 147), `h2` **40** (who /
+how / faq), advantages heading **32**, about title **32**, contact title **30**,
+lead **18–20**, card description **18**, quote text **16**, nav link **14**,
+chip **14**, section label **12** (brackets 20).
+
+## Color tokens
+
+| Variable | Value | Used for |
+|----------|-------|----------|
+| `--orange` | `#fc6030` | accent brackets, active tab numbers, links, blobs |
+| `--grey` | `#7d818a` | dark section base, muted lead text, filled labels |
+| `--grey-2` | `#6e6e6e` | "отзыв" sub-label |
+| `--dark` | `#303030` | testimonial card background (70 % opacity over black → `#212121`) |
+| `--black` | `#000000` | testimonials section background, contact block, footer base |
+| `--white` | `#ffffff` | text on dark, cards on light |
+| `--line` | `#d9d9d9` | FAQ dividers |
+
+Section bases are **flat** fills (hero/about/footer `#7d818a`, advantages/how/faq
+`#ffffff`, testimonials `#000000`), each overlaid with a **14px dot grid** and soft
+radial-gradient "blobs" (orange/white on grey, faint orange/grey on white).
+
+### Recurring visual rules
+
+- **Brand word.** `[КОНТЕКСТ]` is always uppercase; the `[` `]` are **orange
+  Roboto Mono**, while the letters take the colour of the surrounding text
+  (white on dark, black on light, grey in the body lead). Never make the whole
+  word orange.
+- **Section label.** White Roboto-Mono brackets (fs20) around small IBM Plex Mono
+  text (fs12). On dark sections it has **no background**; on light sections it sits
+  on a light-grey block (`#7d818a` ~52 %). Label casing follows the source verbatim
+  (`О нас`, `ПРЕИМУЩЕСТВА ПРОДУКТА`, `для кого`, `КАК РАБОТАЕТ СЕРВИС`, `ВОПРОСЫ`).
+- **Wordmark.** The giant `[КОНТЕКСТ]` spans ~95 % of the frame width (hero
+  1220/1280, footer 1176/1280); letters IBM Plex Mono fs167 with large positive
+  tracking, brackets Roboto Mono fs147 (0.88em).
+- **Rating.** Five dots out of five (filled `#7d818a`, empty = grey ring).
+  Filled counts: 5, 3, 5, 5, 3, 5 for the six cards in order.
+- **Nav pill.** 43px tall, radius 15, dark translucent (`#000` 20 %) on dark
+  sections and grey translucent (`#7d818a` ~45 %) on light sections.
+- **Buttons.** Fully-rounded outline pill with a light circle + dark arrow icon.
+
+## Sections (top → bottom)
+
+1. **Hero** (`TV - ГЭ`) — centred pill nav; a mock search field
+   («Проверяйте утверждения. Изучайте источники.» + `Текстовый файл` chip);
+   CTA «Проверить утверждение»; giant `[КОНТЕКСТ]` wordmark (white letters,
+   orange brackets).
+2. **О нас** (`TV - о нас`) — label top-left; right-aligned
+   «[контекст] — быстрый способ проверить научный аргумент» + lead about
+   ИИ-поиск and прозрачный скоринг.
+3. **Преимущества продукта** (`TV - ПРЕИМУЩЕСТВА 1…4`) — 4 interactive items
+   (01 одно окно · 02 ии-поиск · 03 скоринг · 04 понятный инструмент), each with
+   its own illustration + description. Variants 1–4 differ only by active item.
+4. **Для кого** (`TV - who 2`) — label left, «Что говорят пользователи?» centred +
+   6 testimonial cards (avatar, name, «отзыв», 5-dot rating, quote).
+5. **Как работает сервис** (`TV - how work service 1…5`) — 5-step interactive
+   (01 ввод · 02 поиск · 03 данные · 04 скоринг · 05 вывод), each with
+   illustration + description.
+6. **Вопросы** (`TV - вопросы`) — FAQ accordion (5 questions) + contact card
+   «Связаться с [контекст]» with a form (Имя, Email, Сообщение, Отправить).
+7. **Footer** — links strip `[ О нас ] • [ Преимущества продукта ] • …`,
+   social icons (Telegram, VK, sparkle), giant `[КОНТЕКСТ]` wordmark.
+
+## Assets exported from Figma
+
+Illustrations are exported as PNG (2×) into `assets/img/`:
+
+| Advantage | File | Step | File |
+|-----------|------|------|------|
+| 01 | `adv-1.png` | 01 | `step-1.png` |
+| 02 | `adv-2.png` | 02 | `step-2.png` |
+| 03 | `adv-3.png` | 03 | `step-3.png` |
+| 04 | `adv-4.png` | 04 | `step-4.png` |
+| | | 05 | `step-5.png` |
+
+Source nodes: `adv-1` → `2579:157717`, `adv-2` → `2579:133916`,
+`adv-3` → `2579:145821`, `adv-4` → `2579:122012`; `step-1..5` →
+`2579:67336`, `2579:54613`, `2579:41976`, `2579:16166`, `2579:29197`.
+
+## Web fonts
+
+Loaded from Google Fonts (IBM Plex Mono, Roboto Mono, Arsenal). If the page must
+work fully offline, self-host these — see `open-questions.md`.
