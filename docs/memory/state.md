@@ -18,6 +18,12 @@ immediately after it the **card text-alignment** fix (`index.html` +
 committed as `34ffc86`): the advantage/step cards no longer change height with the
 active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
 
+Since then `main` also carries the hero-slogan typewriter, the hero-CTA swipe, the
+restored background dot grid and — latest — the **animated illustration tiles**:
+seven tiles (`adv-1/2/4`, `step-1/2/4/5`) now render as SVG dot-matrices that play
+the approved intro/idle choreography, with the PNG kept as a fallback. Merged from
+`agent/anim-demo` as **`e0f1b55`**; see `Done` → «Точечные анимации плиток».
+
 ### ⚠️ Two working trees + browser cache (2026-12-19)
 
 - The live tree is `/Users/elizaveta/НИУ ВШЭ/html/context_landing5` (`main`).
@@ -483,12 +489,50 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
 - **Файлы:** `assets/css/styles.css`. **Мерж:** ветка `agent/dots-background` влита
   в `main`; worktree снят, порт **5175** освобождён.
 
+### Точечные анимации плиток — 7 «простых» (2026-12-19, ветка `agent/anim-demo`, влито `e0f1b55`)
+
+- **Задача (user):** оживить иллюстрации-плитки в карточках «Преимущества» /
+  «Как работает». Сначала — отобрать хореографию на отдельной площадке, потом
+  перенести в страницу **без потери качества** и так, чтобы варианты легко
+  правились.
+- **Отбор (демо, ветка держит их и дальше):** `demo/tiles.html` — 9 плиток,
+  переключатели интро/постоянной, PNG-оверлей для сверки; `demo/step3.html` —
+  планета (P0–P4); `demo/animations.html` — скоринг `adv-3`. Плитки воспроизводятся
+  из **Figma-экспорта SVG**, а не из PNG (в растре точки не подвигаешь).
+- **Закреплено (user, 2026-12-19):** adv-1 `A1·B4`, adv-2 `A1·B4`, adv-4 `A5·B4`,
+  step-1 `A1·B4`, step-2 `A6·B4`, step-4 **`A0·B0`** (статично, без интро),
+  step-5 `A5·B4`; adv-3 → `A1·B2` (своя страница), step-3 → `A1` + планета `P4`.
+  Аутро (C) **не нужно** — остаётся скрытым. Правило прежнее: **только яркость**;
+  исключение — шаг 3 (P4), где двигается геометрия, и это согласовано.
+- **Как сделано:** `assets/js/tiles-data.js` (только данные: точки/фон/подписи),
+  `assets/js/tile-anim.js` (движок: библиотека `A0–A6` / `B0–B4` + таблица
+  `CONFIG` — **единственное место**, где меняются варианты), в `main.js` — поле
+  `tile` и вызов `ContextTiles.show()` вместо `media.src`, в `index.html` — два
+  `<script defer>`. Разметка карточек не менялась: PNG-`img` остаётся фолбэком.
+- **Поведение:** ленивая сборка SVG и кэш на контейнер; анимация идёт только пока
+  плитка в кадре (`IntersectionObserver`), вне кадра — стоп; `prefers-reduced-motion`
+  выключает движок и показывается PNG. Перезапуск интро — на возврате в кадр и на
+  смену плитки (не на каждом колбэке наблюдателя).
+- **Проверка** (headless CDP, кэш off, 0 ошибок консоли, 0 провалившихся запросов):
+  размеры и число точек совпадают с данными (adv-1 416, step-1 1000, step-4 1136),
+  step-4 статичен (0 анимаций), adv-3/step-3 отдают PNG, смена табов и скролл-свип
+  включают/выключают анимацию; **пиксельный диф SVG-кадра против PNG ≤ 0.94/255**
+  на плитку (канты точек и штрихи подписей — субпиксельное сглаживание);
+  `demo/rollout-check.html` повторяет эту сверку в один клик.
+- **Открыто:** adv-3 (счётчик + шкала) и step-3 (планета `P4`) — следующий заход;
+  постоянная step-5 взята `B4` по аналогии с adv-4 (подтвердить).
+- **Файлы:** `assets/js/{tile-anim,tiles-data,main}.js`, `index.html`, `demo/`.
+  **Мерж:** `agent/anim-demo` → `main` (`e0f1b55`), по просьбе пользователя мерж
+  выполнил S2; ветка/worktree оставлены под следующий заход, порт **5174** занят.
+
 ## Next (suggested)
 
-1. **Review the animations demo** (`demo/animations.html`) and approve a variant
-   per phase (e.g. «A2 / B5 / C3»); then roll the scoring choreography into
-   `assets/js` behind `prefers-reduced-motion` and extend it to the other tiles
-   (`adv-1…4`, `step-1…5`).
+1. **Finish the tile animations** — roll **`adv-3`** (scoring: intro by the scale +
+   twinkle idle) and **`step-3`** (the `P4` planet) into `assets/js/tile-anim.js`
+   behind the same `CONFIG` table. Their data and demos already live in `demo/`
+   (`tiles-data.js` holds all 9 tiles, incl. `adv-3` and `step-3`); the engine's
+   variant library is shared. Confirm the still-open assumptions: step-5's idle is
+   `B4`, and the scoring default (**650** vs the arc's max).
 2. Tune the scrollytelling feel on real hardware: the per-step scroll length
    (`--scrolly-step`, default `80svh`) and the enable thresholds (width ≥ 900px —
    it pins in the stacked layout too, 900–1024 — and both cards fitting the

@@ -13,12 +13,20 @@ session that has not been told it is the integrator is an **agent**.
 | Session | Role | Branch | Worktree | Port | Owns | Since | Status |
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
-| S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
+| S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, `assets/js/tile-anim.js` + `tiles-data.js`, animations | 19:00 | первая часть влита → продолжает (adv-3, step-3) |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
-> `state.md` / `open-questions.md` are still **uncommitted on `main`** — left for
-> the integrator to fold. Confirm the session names/ports.
+> `state.md` / `open-questions.md` have since been folded into those files.
+>
+> **Merge (2026-12-19 ~23:45).** The simple-tiles roll-out (`agent/anim-demo`,
+> commits `6bdccf5` «плитки: точечные анимации — движок, данные и подключение» +
+> `ed14d98` «демо: площадка для согласования анимаций плиток») is merged into
+> `main` as **`e0f1b55`** — at the **user's explicit request** («коммить что есть и
+> тяни в мейн»); normally the integrator performs this step. The branch was first
+> rebased onto the then-current `main` (25 commits behind) and re-verified there.
+> S2's worktree/branch are **kept** for the follow-up (adv-3 scout/counter and the
+> step-3 planet), so port **5174** stays taken.
 
 ## Retired / other
 
@@ -336,21 +344,120 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
     а 10 в одну плавно и 10 обратно плавно». So the longitude offset is
     `θ = 10°·sin(2π·t / period)` — a gentle ±10° oscillation (period selectable
     6/10/16 s), no full revolution; the loop is inherently seamless.
-  - **Comparison toggle** «Глобус (P4)»: unchecking it rotates the tile's own ring
-    dots instead — visibly degenerates to arcs, documenting *why* the globe is
-    generated rather than derived.
+  - **No overlapping dots (user, ~22:55):** «пусть большие точки не накладываются
+    друг на друга» / «давай ещё глобус при вращении чтобы не накладывались». The
+    globe lattice uses **equal-area bands** (uniform in `sin φ`, 30 rows → uniform
+    7-unit row spacing, no pole crowding) and each dot's radius is capped at
+    `r ≤ 0.42·GRID·|cos λ|` (half the local projected neighbour spacing), so big
+    continent dots can't touch their neighbours. A pairwise probe over **14 phases**
+    of the swing reports **0 overlaps**. Follow-up «большие кружки ... не такими
+    большими» → continent growth reduced (`r = 0.95 + 0.70·c·(0.5+0.5·depth)`,
+    max ≈1.65 vs spacing 7) so the big landmass dots are smaller and clearly
+    separate; continents still read via brightness. Follow-up «всё равно слишком
+    большие» → added a **size control** «Точки» (0.35–1.0×, default 0.5×).
+    Follow-up «ничего не меняется при переключении» → turned out the control only
+    touched the globe, but the user was on **P4 without the globe** (tile rotation),
+    so it now scales the **P4 tile dots** as well (`d.r0 · state.dotScale`) — the
+    control works in both P4 modes. Follow-up «ставь „средние“ и убирай
+    переключатель» → the size switcher removed; `dotScale` fixed at **0.65**
+    («средние»), applied to both globe and P4 tile dots.
+  - **Expressive horizon (user, «сделай горизонт глобуса чуть выразительнее»):**
+    in the lattice the outermost (depth→0) dots collapse to zero radius (they crowd
+    horizontally), so a bright rim can't come from the dot field. Added a **separate
+    silhouette ring** for P4 — two thin ellipses at `R` (`stroke: url(#rimGrad)`,
+    a left→right white gradient so the rim is brighter on the lit side, plus a
+    faint inner glow). It's a *stroke*, not dots, so it doesn't affect the
+    no-overlap guarantee (probe still 0 overlaps / worst gap +0.04). Latticed
+    limb-darkening is now tunable via `TUNE` (`limbFloor 0.16`, `limbPow 0.60`).
+    The ring is shown only while the globe is on (`paintGlobe`), hidden in
+    P0–P3 and in P4-without-globe (`hideLattice`).
+  - **Toggle «Глобус (P4)» kept, OFF by default (user, ~23:05):** the user asked to
+    drop the toggle but chose «Глобус, но по умолчанию выключен», so it stays and
+    starts **unchecked** — on load P4 rotates the tile's own ring (falls apart into
+    arcs); ticking it switches to the generated globe. (Superseded the earlier
+    "uncheck to see arcs" wording.)
   - **Checks (headless CDP, cache off):** no console errors; P0–P3 leave dot
-    positions untouched (`cx` shift = 0), P4 shifts ~1220; a globe dot's `cx`
-    swings **36.4 px**, matching `2·R·sin 10° = 36.5`; brightness spread 0→1.
+    positions untouched (`cx` shift = 0), P4 shifts ~664 (tile dots) / ~1170 (globe);
+    a globe dot's `cx` swings **36.4 px**, matching `2·R·sin 10° = 36.5`; brightness
+    spread 0→1; overlap probe over 14 phases: **0 overlaps**, worst gap +0.04.
   - **Open:** P1–P3 kept only as alternative texture idles (they read weakly);
     the recommended answer is **P4**. Confirmed with the user that step-3 **may**
     move geometry (exception to the brightness-only rule).
+- **Последний раунд: все плитки зафиксированы (user, 2026-12-19).** Decisions:
+  - **step-5 → `A5 · B4`** (интро «сборка слева направо», как у adv-4).
+  - **step-4 → `A0 · B0`** — «пока пусть будет статичным»: без интро, стоп-кадр.
+    New engine option **`A0 · без интро`** (INTRO.A0 returns 0 → сразу статичный
+    кадр) added to `tiles.html` + legend.
+  - **adv-3 (скоринг, `animations.html`) → интро `A1 · набор по шкале`, постоянная
+    `B2 · мерцание точек`** (было B0).
+  - **Аутро C — не нужно**: остаётся скрытым (row `[hidden]`).
+  - Итого закреплено: adv-1/2 `A1·B4`, adv-3 `A1·B2` (своя страница),
+    adv-4 `A5·B4`, step-1 `A1·B4`, step-2 `A6·B4`, step-3 `A1·P4` (своя
+    страница), step-4 `A0·B0`, step-5 `A5·B4`.
+  - **Checks (headless CDP):** no console errors on `tiles.html`/`animations.html`;
+    дефолты `step-4 A0·B0`, `step-5 A5·B4`, `adv-1 A1·B4`; `animations.html`
+    intro `A1` + idle `B2`, аутро-ряд скрыт.
+- **Роллаут в основной код (user: «сначала 7 простых, спец потом»).** Переноска
+  утверждённых анимаций в страницу; adv-3 (каунтер+шкала) и step-3 (планета) в этот
+  заход **не** входят — у них своя логика, отдельный заход.
+  - **`assets/js/tiles-data.js`** (новый, ~120 KB) — только данные: точки 7 плиток
+    (`adv-1/2/4`, `step-1/2/4/5`) в `window.CONTEXT_TILES`, формат `cx,cy,r[,op]`,
+    плюс `vb`, `bg` и векторные подписи (`extra`) из макета. Сгенерировано из
+    `demo/tiles-data.js` (`gen-tiles-data.mjs`), править — в источнике Figma.
+  - **`assets/js/tile-anim.js`** (новый) — самодостаточный движок: строит SVG-плитку,
+    библиотека интро `A0–A6` и постоянных `B0–B4` (только яркость), **таблица
+    `CONFIG`** = единственное место «какая плитка что играет» (сейчас полностью
+    совпадает с закреплённым: adv-1/2 `A1·B4`, adv-4 `A5·B4`, step-1 `A1·B4`,
+    step-2 `A6·B4`, step-4 `A0·B0`, step-5 `A5·B4`). Плитки вне `CONFIG` (adv-3,
+    step-3) остаются PNG. API: `ContextTiles.show(media, name, alt)` /
+    `.restore(media)` / `.enabled` / `.supports(name)`.
+  - **`assets/js/main.js`** — правка минимальная: в `DATA` у плиток добавлено поле
+    `tile` (имя дотматрицы), а в `activate()` вместо `media.src = item.img` идёт
+    `ContextTiles.show(...)`; PNG остаётся фолбэком (нет JS / `prefers-reduced-motion`
+    / плитка не перенесена).
+  - **`index.html`** — два `<script defer>` перед `main.js`. Разметку плиток не
+    трогали: `img.card__img[data-media]` остаётся в DOM как фолбэк, SVG строится
+    лениво в `.card__media` и переиспользует класс `card__img` (тот же бокс).
+  - **Поведение/производительность:** SVG строится лениво и кэшируется на контейнер;
+    анимация идёт только когда плитка в кадре (`IntersectionObserver`, порог 0.25),
+    вне кадра — стоп; перезапуск интро только на реальной смене видимости (иначе
+    дрожание порога мигало бы интро) или на явную смену плитки; при
+    `prefers-reduced-motion: reduce` движок выключен и показывается PNG.
+  - **Checks (headless CDP, кэш off, file://):**
+    – **0 ошибок консоли** на десктопе (1440), в reduce-режиме и на мобиле (390).
+    – плитка = SVG нужного размера (adv 200×200, step 256×258), число точек совпадает
+      с данными (adv-1 416, step-1 1000, step-4 1136…); подпись step-1 на месте;
+      постоянная реально двигает яркость (`getComputedStyle` меняется между кадрами).
+    – step-4: **0 анимаций, все точки в полной непрозрачности** — действительно
+      статичен; adv-3: SVG нет, показан PNG.
+    – смена таба: `adv-1 → adv-3` показывает PNG, `adv-3 → adv-1` заново играет
+      интро и уходит в постоянную; скролл-свип по всей странице включал/выключал
+      анимацию по появлению карточек.
+    – **Пиксельный диф SVG-кадра против PNG** (`demo/rollout-check.html`): средняя
+      разница ≤ **0.94/255** на плитку, расхождение >24 — ≤1.1% пикселей (канты
+      точек и штрихи подписей, субпиксельное AA). То есть картинка не «поехала».
+    – скриншоты: `tileshots/prod-adv-card.png`, `prod-how-card.png`,
+      `prod-mobile-adv-viewport.png`, `tileshots/rollout-diff-overlay.png`.
+  - **Открыто/на подтверждение:** постоянная для **step-5** взята `B4` (как у adv-4);
+    **adv-3** остаётся на `animations.html` (`A1·B2`, дефолт значения **650**);
+    **step-3** (планета `P4`) — отдельный заход вместе с adv-3.
+  - **Upstream-note:** `tile-anim.js` — отдельная копия логики демо-страниц
+    (`tiles.html` знает ещё `A0–A6/B0–B4` и переключатель вариантов; `step3.html`
+    и `animations.html` — спец-плитки). Если захочется единый источник, демо можно
+    перевести на продакшн-движок, но это отдельная задача.
 - **Open question #15** in `open-questions.md` is the long form; the integrator
   folds this log there on merge.
-- **Next:** user reviews the locked pairs and `A6 · циферблат` on `demo/tiles.html`
-  (port **5174**); open — **step-3…step-5** and **adv-3's idle**; roll-out to `main.js`
-  (with `prefers-reduced-motion`) only after approval. Still open: the **650** default
-  on the scoring demo.
+- **Влито в `main` — `e0f1b55` (2026-12-19 ~23:45), по прямой просьбе пользователя.**
+  Перед мержем ветка перенесена на актуальный `main` (rebase на 25 коммитов вперёд),
+  конфликтов не было (мои правки в `main.js`/`index.html` легли поверх CTA-свайпа,
+  слогана, якорей и сетки точек); собранная страница перепроверена headless CDP —
+  **0 ошибок консоли и 0 провалившихся запросов**, чужие фичи на месте, карточки
+  анимируются (adv-1 416 точек/99 анимаций, step-1 1000/100), step-4 статичен,
+  step-3 отдаёт PNG, горизонтального переполнения нет. Проверено и в ворктри
+  (5174), и в основном дереве на 5173.
+- **Next:** перенос **adv-3** (скоринг: интро по шкале + мерцание) и **step-3**
+  (планета `P4`) — движок и демо-данные для них уже есть в `demo/`.
+  Превью следующего этапа: **http://localhost:5174**.
 
 _(This log is S2's own; the integrator moves relevant bits into `state.md` on merge.)_
 

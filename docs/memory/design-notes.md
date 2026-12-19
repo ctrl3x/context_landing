@@ -176,6 +176,25 @@ Source nodes: `adv-1` → `2579:157717`, `adv-2` → `2579:133916`,
 `adv-3` → `2579:145821`, `adv-4` → `2579:122012`; `step-1..5` →
 `2579:67336`, `2579:54613`, `2579:41976`, `2579:16166`, `2579:29197`.
 
+### Dot-matrix geometry (for the animated tiles)
+
+Each illustration is really a **lattice of dots** on a rounded tile, exported from
+Figma as SVG and kept in `assets/js/tiles-data.js` (and, with all nine tiles,
+`demo/tiles-data.js`). Coordinates are in the tile's own `viewBox`; the page
+drops the SVG into the same box the PNG used, so nothing shifts.
+
+| Group | `viewBox` | tile rect | corner radius | dots | dot colours |
+|-------|-----------|-----------|---------------|------|-------------|
+| `adv-1/2/4` | `0 0 200 200` | `0,0 200×200` | 30 | 416 | white on the tile fill |
+| `step-1..5` | `0 0 262 264` | `3,8 256×256` | 30 | 1000–1259 | `white`, grid dots at `fill-opacity` **0.7** |
+
+Tile fills: `#FC6030` (`adv-1`, `adv-4`, `step-1`, `step-5`), black (`adv-2`,
+`step-2`, `step-4`). Dot radius is **0.5** for the grid and **1–4.5** for the
+pattern — the engine treats `r > 0.6` as «pattern» (the part that pulses in idle
+`B4`). `step-1` / `step-5` also carry vector captions («ВСТАВЬТЕ ТЕЗИС»,
+«ПОЛУЧИТЕ ВЫВОД») inside the same SVG; they are part of the tile artwork, not HTML
+text. The raw exports live in `demo/_figsvg/`.
+
 ## Web fonts
 
 Loaded from Google Fonts (IBM Plex Mono, Roboto Mono, Arsenal). If the page must
