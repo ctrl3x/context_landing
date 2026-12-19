@@ -532,7 +532,35 @@ section { position: relative; overflow: hidden; }
 }
 .btn--pill .btn__icon { background: transparent; }
 
-.hero__cta { align-self: center; }
+/* Hero CTA doubles as a «swipe to start» slider: the white disc is the thumb
+   and travels from the left cap to the right cap inside the pill, while the
+   label stays put and is clipped where the disc passes over it (so the cut-out
+   arrow never reveals the text). At rest it is exactly the design — disc
+   centred in the left cap, label 54px in. */
+.hero__cta {
+  position: relative;
+  overflow: hidden;
+  align-self: center;
+  padding: 0 17px 0 53px; /* 4px inset + 38px disc + 12px gap = 54px from the outer edge */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hero__cta-label { white-space: nowrap; }
+.hero__cta-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px; /* centred in the left cap, mirroring the right cap at the far end */
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.hero__cta.is-dragging { cursor: grabbing; }
+.hero__cta.is-dragging .hero__cta-thumb { cursor: grabbing; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__cta-thumb { transition: none; }
+}
 
 /* ---------- About (full-height screen) ---------- */
 .about { display: flex; padding-block: 0; }

@@ -183,6 +183,108 @@
     }
   }
 
+  /* ---------- Hero CTA: «swipe to start» ----------
+     The white disc of «Проверить утверждение» behaves as a thumb: drag it to
+     the right cap and the CTA fires (running the same in-page glide a click
+     would); release it early and it springs back. A plain click is untouched —
+     the drag only takes over once the pointer has actually moved. */
+  var cta = document.querySelector(".hero__cta");
+  if (cta) {
+    var ctaThumb = cta.querySelector(".hero__cta-thumb");
+    var ctaLabel = cta.querySelector(".hero__cta-label");
+    if (ctaThumb && ctaLabel) {
+      var ctaPid = null;
+      var ctaStartX = 0;
+      var ctaDx = 0;
+      var ctaMoved = false;
+      var ctaSuppressClick = false;
+
+      /* How far the disc travels: to the mirrored cap on the right, keeping the
+         same inset it has on the left. */
+      var ctaTravel = function () {
+        var inset = ctaThumb.offsetLeft;
+        return Math.max(0, cta.clientWidth - inset * 2 - ctaThumb.offsetWidth);
+      };
+
+      /* Move the disc and clip the label to everything to the right of it, so
+         the label disappears under the disc instead of showing through its
+         cut-out arrow. */
+      var ctaPaint = function (dx) {
+        ctaThumb.style.transform = "translateX(" + dx + "px)";
+        var cover = dx + ctaThumb.offsetLeft + ctaThumb.offsetWidth - ctaLabel.offsetLeft;
+        cover = Math.min(Math.max(cover, 0), ctaLabel.offsetWidth);
+        var clip = cover > 0 ? "inset(0 0 0 " + cover + "px)" : "";
+        ctaLabel.style.clipPath = clip;
+        ctaLabel.style.webkitClipPath = clip;
+      };
+
+      var ctaReset = function () {
+        cta.classList.remove("is-dragging");
+        ctaPaint(0);
+      };
+
+      var ctaFire = function () {
+        ctaSuppressClick = false; /* our own synthetic click must go through */
+        cta.click();
+      };
+
+      /* A drag still yields one native click on the pill — swallow exactly that
+         one; the fire path issues its own click when the disc reaches the cap. */
+      cta.addEventListener("click", function (e) {
+        if (!ctaSuppressClick) return;
+        ctaSuppressClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+
+      ctaThumb.addEventListener("pointerdown", function (e) {
+        if (e.button && e.button !== 0) return; /* primary button / touch only */
+        ctaPid = e.pointerId;
+        ctaStartX = e.clientX;
+        ctaDx = 0;
+        ctaMoved = false;
+        cta.classList.add("is-dragging");
+        ctaThumb.setPointerCapture(e.pointerId);
+      });
+
+      ctaThumb.addEventListener("pointermove", function (e) {
+        if (ctaPid === null || e.pointerId !== ctaPid) return;
+        var dx = e.clientX - ctaStartX;
+        if (!ctaMoved && Math.abs(dx) < 4) return; /* a click, not a drag yet */
+        ctaMoved = true;
+        if (e.cancelable) e.preventDefault();
+        ctaDx = Math.min(Math.max(dx, 0), ctaTravel());
+        ctaPaint(ctaDx);
+      });
+
+      var ctaEnd = function (e) {
+        if (ctaPid === null || (e && e.pointerId !== ctaPid)) return;
+        ctaPid = null;
+        if (ctaThumb.hasPointerCapture && ctaThumb.hasPointerCapture(e.pointerId)) {
+          ctaThumb.releasePointerCapture(e.pointerId);
+        }
+        if (!ctaMoved) { ctaReset(); return; } /* let the click through */
+        ctaSuppressClick = true;
+        if (ctaDx >= ctaTravel() - 2) {
+          cta.classList.remove("is-dragging"); /* ease to the cap */
+          ctaPaint(ctaTravel());
+          window.setTimeout(ctaFire, 200);
+          window.setTimeout(ctaReset, 700);
+        } else {
+          ctaReset(); /* spring back */
+          /* A touch drag fires no click, so drop the guard in case it is never consumed. */
+          window.setTimeout(function () { ctaSuppressClick = false; }, 400);
+        }
+      };
+      ctaThumb.addEventListener("pointerup", ctaEnd);
+      ctaThumb.addEventListener("pointercancel", ctaEnd);
+
+      window.addEventListener("resize", function () {
+        if (ctaPid === null) ctaReset();
+      });
+    }
+  }
+
   /* ---------- Scrollytelling (advantages / how it works) ----------
      While a panel is pinned (CSS `.is-scrolly`), the active step follows the
      scroll position. Switched on only where the pinned card fits the viewport
