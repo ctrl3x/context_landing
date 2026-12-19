@@ -181,11 +181,28 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
     left→right); no animation-induced geometry change (the one transformed element
     is step-1's static label rect `translate(52 122)` from the design); mid-flight
     frames confirm the fronts (session tmp dir).
+- **Раунд 3 (user, 2026-12-19 ~22:05).**
+  - **step-1 → `A1 · B4`** (было A4 · B4).
+  - **Группа adv зафиксирована целиком** (adv-1/2 — A1·B4; adv-4 — A5·B4). У **adv-3**
+    (своя страница `animations.html`) утверждено интро A1; его «постоянная» —
+    единственный незакрытый пункт группы.
+  - **Новый интро `A6 · циферблат`** для **step-2** (закреплено **`A6 · B4`**):
+    быстро (280 мс) проявляется стрелка на 6 часах → полный оборот 360° по часовой
+    (1900 мс) со следом-кометой → доводка к кадру дизайна (440 мс), стрелка снова на
+    6 часах. Центр циферблата — центр плитки; след 62°, пройденное поле 0.32, мягкий
+    передний край 10°. **Только яркость** (rAF пишет `opacity` точкам).
+  - **Правка надёжности:** переход интро → постоянная теперь всегда чистит inline-стили
+    (`clearInline()` перед `idleStart()`), поэтому кадр дизайна восстанавливается, даже
+    если финальный rAF-кадр не успел (в headless так иногда бывало).
+  - **Checks:** без ошибок консоли; A6 — 1228 точек, после интро `inlineLeft = 0`
+    (дизайн восстановлен) и `transform` не появляется; A5 corr 0.998; строки A4 у step-1
+    по-прежнему ровно 78 мс; заморозка — «трансформированные» элементы только статические
+    подписи (≤1 на плитку, не меняется между вариантами).
 - **Open question #15** in `open-questions.md` is the long form; the integrator
   folds this log there on merge.
-- **Next:** user reviews the four locked pairs on `demo/tiles.html` (port **5174**);
-  then the remaining tiles (step-2…step-5) and roll-out to `main.js` (with
-  `prefers-reduced-motion`) only after approval. Still open: confirm the **650**
-  default on the scoring demo reads well.
+- **Next:** user reviews the locked pairs and `A6 · циферблат` on `demo/tiles.html`
+  (port **5174**); open — **step-3…step-5** and **adv-3's idle**; roll-out to `main.js`
+  (with `prefers-reduced-motion`) only after approval. Still open: the **650** default
+  on the scoring demo.
 
 _(This log is S2's own; the integrator moves relevant bits into `state.md` on merge.)_

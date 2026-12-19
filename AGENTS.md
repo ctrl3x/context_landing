@@ -87,6 +87,11 @@ is where".
 user/integrator the branch is ready. The integrator re-runs the checks, merges,
 updates `state.md`, and closes the row.
 
+**Port reminder (mandatory)** — **every** session, agent or integrator, closes a
+finished task by naming the **preview port** for the user, taken from
+`sessions.md` and not from memory — one line such as
+«Превью: http://localhost:5173». The user should never have to ask where to look.
+
 **Commits** — unchanged: only when the user asks. On a branch an agent may commit
 when asked; only the integrator commits to `main`.
 
