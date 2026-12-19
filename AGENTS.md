@@ -26,6 +26,56 @@ host.
 5. **Record significant decisions** as ADRs in `docs/decisions/` and keep
    `docs/memory/` current (see below).
 
+## Working in parallel — session rules
+
+Several agent sessions may run on this repo at once (**typically 2–3**). The
+full rationale is in
+[`docs/decisions/0004-multi-agent-workflow.md`](./docs/decisions/0004-multi-agent-workflow.md);
+the live assignment table is
+[`docs/memory/sessions.md`](./docs/memory/sessions.md). The short version:
+
+**One of each per session** — one **worktree** (never share a working
+directory), one **branch**, one **preview port**.
+
+**Roles** — exactly one **integrator** session owns `main`: it creates
+worktrees/branches, verifies what comes back, merges into `main`, retires
+worktrees, and is the only writer of the shared memory files. Every other
+session is an **agent**: it works on its own branch and never commits to `main`
+or merges its own work.
+
+**Branches** — agents branch off `main` as `agent/<name>-<topic>` (short and
+specific, e.g. `agent/anim-nav-offset`).
+
+**Ports** — serve each tree on the first free port from `5173` up and record it in
+`sessions.md`. A port always means one tree. (`54621` / `8760` are other
+projects.)
+
+**Register first** — add your row to `docs/memory/sessions.md` before you start
+and mark it done when you stop. That file is the single source of truth for "who
+is where".
+
+**Hot files — one writer at a time**
+
+- `index.html`, `assets/css/styles.css`, `assets/js/main.js`: **one** owner at a
+  time — claim the files in your registry row before editing them.
+- `docs/memory/state.md`, `design-notes.md`, `open-questions.md` and
+  `docs/decisions/README.md` are **integrator-only**. An agent keeps its running
+  notes in its own subsection of `docs/memory/sessions.md`; the integrator folds
+  them into `state.md` on merge.
+- Before editing any file, check its mtime (`stat -f "%Sm %N" <file>`). A file
+  written seconds ago is probably being edited right now — wait or pick another.
+
+**Handoff** — an agent finishes by updating its log and telling the
+user/integrator the branch is ready. The integrator re-runs the checks, merges,
+updates `state.md`, and closes the row.
+
+**Commits** — unchanged: only when the user asks. On a branch an agent may commit
+when asked; only the integrator commits to `main`.
+
+**Preview hygiene** — open the port from `sessions.md`, not a remembered one, and
+hard-reload (**⌘⇧R**): Chrome reuses cached `styles.css` / `main.js`. Headless CDP
+checks must disable the cache explicitly.
+
 ## Repository layout
 
 ```
