@@ -25,7 +25,7 @@ session that has not been told it is the integrator is an **agent**.
 | Branch | Worktree | Port | Note |
 |--------|----------|------|------|
 | `fork/visual-fixes` @ `8cf4e0d` | `…/T/opencode/wt-context5` | 5189 | stale snapshot (19:01), already merged into `main`. **Worktree removed and branch deleted 2026-12-19** — port 5189 free again. |
-| `agent/typewriter-hero` @ `5a1e53e` | `…/T/opencode/wt-context5-typewriter` | 5175 | hero-слоган: печать с кареткой. **Merged into `main` 2026-12-19** — см. `state.md`, раздел «Hero-слоган: печать с кареткой»; работа влита S1. |
+| `agent/typewriter-hero` @ `5a1e53e` | `…/T/opencode/wt-context5-typewriter` | 5175 | hero-слоган: печать с кареткой. **Мерж в `main` — `fa1b360`** (2026-12-19), см. `state.md` → «Hero-слоган: печать с кареткой». Ветка влита и удалена, worktree снят — порт **5175** свободен. |
 | `agent/hero-cta` @ `1983ef7` | — (в дереве `main`) | — | CTA «Проверить утверждение» по макету (узел `2579:169643`): белый диск с вырезанной стрелкой, обводка `#fff`, 18px. Ветка готова, **в `main` не влита** — вливать по команде пользователя. |
 
 Ports **54621** (`context_landing4`) and **8760** (`synth2`) belong to other

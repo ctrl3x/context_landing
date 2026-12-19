@@ -385,7 +385,8 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
   и движения нет; горизонтального переполнения нет. Регрессия лент отзывов — те же
   21.3333s / 66.7 px/s, что в `ae8201c`.
 - **Файлы:** `index.html`, `assets/css/styles.css`, `assets/js/main.js` (только
-  hero-слоган). **Мерж:** `agent/typewriter-hero` (`5a1e53e`) влита в `main`.
+  hero-слоган). **Мерж:** `agent/typewriter-hero` (`5a1e53e`) влита в `main`
+  мерж-коммитом `fa1b360` (автор — Elizaveta Konopyova).
 
 ## Next (suggested)
 
