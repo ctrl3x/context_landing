@@ -14,7 +14,6 @@ session that has not been told it is the integrator is an **agent**.
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
 | S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
-| S4 | agent | `agent/hero-cta` | `…/T/opencode/wt-context5-hero-cta` | 5176 | hero CTA «Проверить утверждение» only (`.btn--pill` + hero `.btn__icon` SVG) in `index.html`, `assets/css/styles.css` | 23:10 | ready → S1 merges |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -27,7 +26,7 @@ session that has not been told it is the integrator is an **agent**.
 |--------|----------|------|------|
 | `fork/visual-fixes` @ `8cf4e0d` | `…/T/opencode/wt-context5` | 5189 | stale snapshot (19:01), already merged into `main`. **Worktree removed and branch deleted 2026-12-19** — port 5189 free again. |
 | `agent/typewriter-hero` @ `5a1e53e` | `…/T/opencode/wt-context5-typewriter` | 5175 | hero-слоган: печать с кареткой. **Мерж в `main` — `fa1b360`** (2026-12-19), см. `state.md` → «Hero-слоган: печать с кареткой». Ветка влита и удалена, worktree снят — порт **5175** свободен. |
-| `agent/hero-cta` @ `1983ef7` | `…/T/opencode/wt-context5-hero-cta` | 5176 | CTA «Проверить утверждение» по макету (узел `2579:169643`): белый диск с вырезанной стрелкой, обводка `#fff`, 18px. Ветка готова, **в `main` не влита** — вливать по команде пользователя. |
+| `agent/hero-cta` @ `1983ef7` | `…/T/opencode/wt-context5-hero-cta` | 5176 | CTA «Проверить утверждение» по макету (узел `2579:169643`): белый диск с вырезанной стрелкой, обводка `#fff`, 18px. **Мерж в `main` — `d93ba29`** (2026-12-19), см. `state.md` → «Hero CTA по макету». Ветка влита и удалена, worktree снят — порт **5176** свободен. |
 
 Ports **54621** (`context_landing4`) and **8760** (`synth2`) belong to other
 projects — not this repo.
@@ -201,6 +200,25 @@ Each session appends to **its own** subsection; never edit another session's.
     **66.32 px/s** (было 33.15 при 42.6667s, 22.1 при 64s) ⇒ **×2 к прошлому шагу,
     ×3 к исходному**; петля из движения **21.35s**; пауза на hover — по-прежнему
     ровно на наведённой линии (0 px за 1.5s против 99.6 px у второй). **Закоммичено** — `ae8201c`.
+- **Передача роли интегратора + hero CTA, 2026-12-19 ~22:45 (новая сессия).**
+  Интеграторскую роль в `main` приняла **новая** сессия (прошлая закрыла мерж
+  слогана `fa1b360`, строку S3 и ушла). По команде пользователя («стань
+  интегратором, возьми MR у сессии „Проверить утверждение“») влита ветка
+  **`agent/hero-cta`** (`1983ef7`, S4) — мерж-коммит **`d93ba29`**.
+  - **Конфликт** был только в `sessions.md` (реестр) — разрешён вручную: сохранены
+    обе секции логов (S3 и S4); код (`index.html`, `styles.css`) слился сам —
+    участки CTA и слогана не пересекаются.
+  - **Перепроверено до коммита** (headless CDP, кэш off, **0 ошибок консоли**):
+    10 ширин 360→1512 (CTA всегда 46px, кегль 14→18px, горизонтального переполнения
+    нет); на 1280 обводка `#fff`, диск `#fff`, **прорезь стрелки = фон секции**
+    `(125,129,138)`; «Отправить» `137×38`, кегль 14 — не тронут; слоган-печатник
+    `0→43`, `fieldH/fieldY` постоянны. Скриншот `cta-merged-1280.png`.
+  - **Уборка:** worktree `wt-context5-hero-cta` снят, ветка `agent/hero-cta`
+    удалена, порт **5176** освобождён. Строка S4 закрыта; токены CTA — в
+    `design-notes.md`, раздел — в `state.md`.
+  - **Примечание:** незакоммиченную правку лога S2 в `sessions.md` (прошлый
+    интегратор оставил её как чужую) вернул через `git stash` — на месте, в
+    коммиты не вошла.
 
 ### S2 — animations
 

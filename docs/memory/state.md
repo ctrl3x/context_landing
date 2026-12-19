@@ -388,6 +388,30 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
   hero-слоган). **Мерж:** `agent/typewriter-hero` (`5a1e53e`) влита в `main`
   мерж-коммитом `fa1b360` (автор — Elizaveta Konopyova).
 
+### Hero CTA по макету (2026-12-19, ветка `agent/hero-cta`, влито S1)
+
+- **Задача (user):** «"Проверить утверждение" — не соответствует макету».
+- **Эталон:** десктопный узел `2579:169643` (внутри `TV - ГЭ`), **299×46**, центр 640.
+- **Что изменилось** (`.btn--pill`; `index.html` + `assets/css/styles.css`):
+  иконка — серая плашка `#d9d9d9` с нарисованной стрелкой → **белый диск 38px
+  `#ffffff`** со **вырезанной** стрелкой (inline-SVG `circle` + `mask`, сквозь
+  стрелку виден фон секции); обводка `rgba(255,255,255,.55)` → **`#fff`**; кегль на
+  1280 — 16.64px → **18px** (`clamp(14px, 1.40625vw, 18px)`); отступы 24/4 →
+  **17/3px** (border `inside`). Ширина **298.8px** против 299 в макете. Варианты
+  заданы только для `.btn--pill`, поэтому «Отправить» не задет.
+- **Проверено интегратором** (headless CDP, кэш off, **0 ошибок консоли**): на
+  **360 / 390 / 414 / 768 / 1024 / 1100 / 1240 / 1280 / 1440 / 1512** CTA всегда
+  **46px** высотой, кегль **14→18px**, горизонтального переполнения нет; на 1280
+  обводка `#fff`, диск `#fff`, кегль 18px, `padding 0 17px 0 3px`, gap 12; пиксельная
+  проба `cta-merged-1280.png` — **прорезь стрелки = цвет фона секции** `(125,129,138)`,
+  а не заливка; «Отправить» — `137×38`, кегль 14, белая иконка (не тронут).
+  Регрессия слогана: печать `0→43`, каретка `211→739.9`, `fieldH/fieldY` постоянны,
+  ошибок нет.
+- **Файлы:** `index.html`, `assets/css/styles.css` (только hero CTA). **Мерж:**
+  `agent/hero-cta` (`1983ef7`) влита в `main` мерж-коммитом `d93ba29`; ветка и
+  worktree удалены, порт **5176** освобождён. Токены — в `design-notes.md` →
+  «Hero CTA (`TV - ГЭ` → `2579:169643`)».
+
 ## Next (suggested)
 
 1. **Review the animations demo** (`demo/animations.html`) and approve a variant
@@ -401,10 +425,7 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
 3. Confirm the open questions (FAQ answers Q2–Q5, testimonial-grid adaptation,
    low-contrast label/nav text, form target).
 4. Optional: self-host webfonts; fine-tune spacing against per-section paddings.
-5. **`agent/hero-cta` (`1983ef7`)** — CTA «Проверить утверждение» по макету
-   (белый диск с вырезанной стрелкой, обводка `#fff`, 18px). Готова и лежит
-   отдельной веткой; влить/проверить по команде пользователя (сейчас в `main` её нет).
-6. Then commit (on user instruction).
+5. Then commit (on user instruction).
 
 ## Notes / constraints
 

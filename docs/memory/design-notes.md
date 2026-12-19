@@ -77,7 +77,10 @@ before extraction, so it is not part of the current screens).
   matrix, exported from Figma to `assets/img/avatar.png` and reused on every card.
 - **Nav pill.** 43px tall, radius 15, dark translucent (`#000` 20 %) on dark
   sections and grey translucent (`#7d818a` ~45 %) on light sections.
-- **Buttons.** Fully-rounded outline pill with a light circle + dark arrow icon.
+- **Buttons.** Fully-rounded outline pill. The **hero CTA** (`.btn--pill`) has a
+  `#ffffff` 1px hairline and a **white 38px disc whose arrow is a cut-out**
+  (background shows through — `2579:169643`); the other outline buttons (e.g.
+  «Отправить») keep the light circle + *drawn* dark arrow.
 
 ## Sections (top → bottom)
 
@@ -109,6 +112,21 @@ before extraction, so it is not part of the current screens).
    «Связаться с [контекст]» with a form (Имя, Email, Сообщение, Отправить).
 7. **Footer** — links strip `[ О нас ] • [ Преимущества продукта ] • …`,
    social icons (Telegram, VK, sparkle), giant `[КОНТЕКСТ]` wordmark.
+
+### Hero CTA (`TV - ГЭ` → `2579:169643`)
+
+| Token | Design value |
+|-------|--------------|
+| Node | `2579:169643` («ЦА» inside `TV - ГЭ` = `2579:158166`), centred at x=640 |
+| Size | **299×46**, radius 200, icon↔label gap 12 |
+| Padding | 4 / 18 / 4 / 4 (icon left, label right) — CSS `0 17px 0 3px`, since the border is `inside` |
+| Border / fill | 1px `#ffffff` (inside), transparent fill |
+| Label | IBM Plex Mono 400, **18px @1280** (`clamp(14px, 1.40625vw, 18px)`; 14px on the phone frame) |
+| Icon | **38px white disc `#ffffff`** with a **cut-out** arrow (`Exclude`: disc − «Arrow 22»); shaft 20px, stroke 2, chevron ±6.5px |
+
+> The desktop `TV - ГЭ` is authoritative; the phone frame (`m-0.png`) still shows
+> the older CTA (grey disc `#d9d9d9`, ~0.55 hairline). Implemented as inline-SVG
+> `circle` + `mask` (`.btn--pill`, `index.html`).
 
 ### Footer measurements (`TV - footer` = `2579:81803`)
 
