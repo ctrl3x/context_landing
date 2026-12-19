@@ -23,9 +23,15 @@
   --pad-x: clamp(20px, 4.7vw, 60px);
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.10);
   --nav-h: 43px;
-  /* kept above every #anchor target so the fixed nav never covers it
-     (nav bottom ≈ 63px, + breathing room) */
-  --anchor-offset: 96px;
+  /* distance from the viewport top down to the nav pill (its own inset) */
+  --nav-top: 20px;
+  /* Where an #anchor target stops. A design section lands flush with the top of
+     the viewport (`.section--*` below, `scroll-margin-top: 0`), so this offset
+     is only for targets that are *not* one of those padded sections — the
+     contact card `<aside id="contacts">`, whose own 30px top padding would leave
+     its heading under the nav. Derived from the nav pill, so the two cannot
+     drift apart. */
+  --anchor-offset: calc(var(--nav-top) + var(--nav-h) + 1px);
   /* scrollytelling: scroll distance added per step (see ADR 0003) */
   --scrolly-step: 80svh;
 }
@@ -120,14 +126,23 @@ ul { list-style: none; padding: 0; }
 section { position: relative; overflow: hidden; }
 
 /* Every #anchor target — sections *and* non-section ones such as the contact
-   card (`<aside id="contacts">`) — stops below the fixed nav. The margin lives
+   card (`<aside id="contacts">`) — starts below the fixed nav. The margin lives
    on the target, so it applies whichever element ends up scrolling (html or
    body), unlike `scroll-padding` on the scroller. */
 [id] { scroll-margin-top: var(--anchor-offset); }
 
+/* A design section is a screen in its own right: its own top padding
+   (`clamp(64px, 9vw, 116px)`, always ≥ the nav pill's 63px) already clears the
+   pill, so it lands **flush with the top of the viewport** and nothing of the
+   previous section is left above the block (user: «пусть экран = экран»). The
+   offset above survives for targets that are *not* a padded section — the
+   contact card, where the nav would otherwise sit on top of its heading. Same
+   specificity as `[id]`, hence the order. Pinned scrollytelling sections are
+   `section--light` too, so they are covered here. See ADR 0005. */
 .section--dark,
 .section--light,
 .section--black {
+  scroll-margin-top: 0;
   padding-block: clamp(64px, 9vw, 116px);
 }
 
@@ -223,7 +238,7 @@ section { position: relative; overflow: hidden; }
 /* ---------- Nav ---------- */
 .nav {
   position: fixed;
-  inset: 20px 0 auto;
+  inset: var(--nav-top) 0 auto;
   z-index: 50;
   display: flex;
   justify-content: center;
@@ -930,7 +945,8 @@ section { position: relative; overflow: hidden; }
 }
 
 @media (max-width: 780px) {
-  .nav { inset: 14px 0 auto; }
+  :root { --nav-top: 14px; }
+  .nav { inset: var(--nav-top) 0 auto; }
   .nav__pill { gap: 12px; padding: 0 14px; max-width: calc(100vw - 24px); }
   .nav__links { gap: 14px; overflow-x: auto; }
   .nav__links a { font-size: 12px; }

@@ -113,10 +113,12 @@ go-ahead to commit.**
     owned by the tween's rAF loop instead (also paused in a background tab, so a
     throttled tab cannot finish it early).
   - **Follow-up fix 2:** a link to the runway already on screen is a no-op (keeps
-    the current step, no scroll); from elsewhere it lands on `01/`. The check uses
-    the anchor offset (`--anchor-offset`, 96px), so it holds right after an anchor
-    landing too. (Chrome reports `scroll-padding-top` as `auto`, so the token is
-    read directly with a `scroll-padding-top` fallback.)
+    the current step, no scroll); from elsewhere it lands on `01/`. "Already on
+    screen" means the viewport is inside the runway — `r.top <= 1` (a pinned
+    section stops flush with the top) while the section still reaches past the
+    bottom of the screen. Superseded detail: the check used to compare `r.top`
+    against the anchor offset; the offset no longer applies to pinned sections
+    (ADR 0005).
   - **Follow-up fix 3:** clicking a step item (`01/ → 04/`, arrows, `01/05 → 05/05`)
     now switches the visible step at once and slides the page with switching
     muted, instead of sweeping through the steps in between. The URL of a link
@@ -146,8 +148,10 @@ go-ahead to commit.**
   - The scoring tile **`adv-3`** was re-extracted from Figma (`2579:145821`) as an
     SVG dot-matrix — **416 dots** with exact positions/sizes — so individual dots
     can be choreographed (the exported PNGs are flat rasters and can't).
-  - Each phase has 4 variants: **intro** A1 «набор по шкале» (gauge fills along
-    the arc + counter 0→200), A2 «волна», A3 «сборка», A4 «проявление»;
+  - Each phase has 4 variants: **intro** A1 «набор по шкале» (now driven by
+    **B5's mechanic**: counter 0→200 and the arc fills **proportionally** to the
+    value with the same soft front, 200 = the whole arc), A2 «волна», A3 «сборка»,
+    A4 «проявление»;
     **idle** B1 «дыхание», B2 «мерцание точек», B3 «блик», B4 «пульс ядра»,
     B5 «шкала 0 ⇄ 600» (default — value runs 0 → 600 → 0, arc fills
     proportionally, 600 = the whole arc = π; ~12 s round trip so the digits
@@ -156,43 +160,101 @@ go-ahead to commit.**
     fitted circle (`orderAlongArc`, index 0 = the lower-left end),
     and while **B5** runs the value is 0…600; switching to any other idle
     (B1–B4) restores the static design state («200» + full arc);
-    **outro** C1 «обратная волна», C2 «схлопывание», C3 «затухание», C4 «сдвиг».
-  - Controls: play cycle / isolated phases, «следующий элемент» with the seam mode
-    **последовательно / с перекрытием**, speed 0.25×–1×, zoom 200/280/360, PNG
-    overlay for fidelity, reset. «Следующий элемент» is a neutral placeholder tile
-    (scope is the scoring tile only) so the outro→intro seam can be judged.
-  - Verified with headless Chrome (CDP): **no console errors**, all 12 phase
-    variants + all actions run cleanly (B2 = 315 dot animations, B4 = 63, A1 = 417);
-    intro builds up on cue (mid-frame shows «199» counting toward «200»); layout
-    checked at desktop and ~390px. Screenshots in the session tmp dir.
+    **outro** C1 «обратная волна», C2 «схлопывание», C3 «затухание», C4 «сдвиг»
+    — **currently hidden** («припрятано» per user): the C row, the C legend card,
+    the «Аутро» and «Следующий элемент» buttons and the seam selector are
+    `hidden`; the code is kept intact and easy to restore.
+  - **Rule: brightness only.** Per user request, **no animation moves geometry** —
+    no per-dot scale and no whole-tile scale/translate anywhere (the scoring scale
+    included). Dots stay fixed; only opacity changes (plus the counter's digits).
+    A1 fills the arc by opacity proportional to the counter (B5 mechanic), A2/A3
+    stagger dots by opacity, A4 is a whole-tile brightness fade, B1 is a
+    brightness breath, B3 is a brightness band travelling across the fixed dots
+    (the old moving sheen rect is no longer animated), B4/B5 pulse/fill by opacity,
+    and C1–C4 are opacity fades (C2 edges→center, C4 left→right). Verified in
+    headless Chrome: every variant leaves `.dot`/`.inner`/`.number` transforms at
+    `none` (`dotMoved = 0`).
+  - Controls: play cycle / isolated phases, speed 0.25×–1×, zoom 200/280/360, PNG
+    overlay for fidelity, reset. (The switch simulator + seam mode are hidden along
+    with the outro.)
+  - Verified with headless Chrome (CDP): **no console errors**, all phase variants
+    run cleanly; intro A1 fills proportionally from the bottom-left corner and
+    settles at 200 with the full arc (62/62 dots). Screenshots in the session tmp dir.
   - Awaiting per-variant approval (recorded as open question #15).
-- **Nav anchor landing fix (this session)** — the header offset was written as
-  `section[id] { scroll-margin-top: 96px }`, so it only applied to `<section>`
-  targets. The «Контакты» link points at the contact card, which is an `<aside>`,
-  so it had no offset and the card slid up under the fixed nav (landed at ~0–73px
-  instead of 96px) — i.e. the nav «navigated a bit higher than it should».
-  The offset is now the token `--anchor-offset: 96px` (= nav bottom ≈63px + 33px
-  clearance) applied as `[id] { scroll-margin-top: var(--anchor-offset) }`, which
-  covers **every** anchor target (sections, the contact card `<aside>`, `#main`,
-  `#top`, footer links). `scroll-margin` on the target is deliberate: unlike
-  `scroll-padding` on the scroller it applies whichever element ends up scrolling
-  (`body { overflow-x: hidden }` can make `body` the scroller in WebKit).
-- **Nav click on a pinned section did nothing (this session)** — `main.js` has a
-  capture-time click handler that stops a click from re-entering a pinned
-  (scrollytelling) section you are already standing on. Its «already arrived»
-  test was `r.top <= pad + 1 && r.bottom >= innerHeight - 2`. `r.top` is
-  unbounded below, so the test also matched **every** position at or past the
-  section start while the section's bottom was still below the fold — clicking
-  «Преимущества»/«Как работает сервис» from inside the runway (y ≈ 1503…3522)
-  was silently swallowed. Now it requires actually being at the start,
-  `Math.abs(r.top - pad) <= 2`, and the offset is read from the `--anchor-offset`
-  token via a new `anchorOffset()` helper (previously it read
-  `scroll-padding-top`, which no longer exists).
-  Verified with real CDP mouse events, cache disabled: 20/20 nav clicks
-  (4 links × 5 start positions 0 / 1500 / 3000 / 6000 / bottom) land with the
-  target exactly 96px below the viewport top, the footer `#how` link works from
-  the bottom, re-clicking an already-arrived pinned section is a true no-op, and
-  the console stays clean — at 1280×800, 1440×900 (scrollytelling on) and 414×896.
+- **Nav anchor landing — history** — the offset that keeps an `#anchor` target
+  clear of the fixed nav has been through three iterations, each reported by the
+  user as the page «stopping above the block» / the nav «navigating a bit higher
+  than it should»:
+  1. `section[id] { scroll-margin-top: 96px }` applied to `<section>` targets only,
+     so «Контакты» — which points at the contact card `<aside id="contacts">` — had
+     no offset and the card slid up under the fixed nav. Fixed by moving the value
+     into a token used as `[id] { scroll-margin-top: var(--anchor-offset) }`, which
+     covers **every** anchor target (sections, the contact card, `#main`, `#top`,
+     footer links). `scroll-margin` on the *target* is deliberate: unlike
+     `scroll-padding` on the scroller it applies whichever element ends up scrolling
+     (`body { overflow-x: hidden }` can make `body` the scroller in WebKit).
+  2. The pinned-section click test (bullet below) swallowed clicks *past* the
+     runway start.
+  3. **This session — ADR 0005.** `--anchor-offset` was 96px (nav bottom 63px +
+     ~33px "breathing room"), so *every* block stopped with a visible slice of the
+     previous section above it, and for the pinned sections it landed the runway
+     96px below the viewport top, i.e. the pinned frame sat a screen-height short
+     and jumped up on the first scroll. Trimmed to 64px (just under the pill) the
+     slice got smaller but did not go away, and the user came back specifically
+     about «Вопросы» — «сильно вылазит на экран предыдущий блок, пусть экран =
+     экран» (measured: at `#faq` the previous `#how` panel still reached `y = 64`,
+     i.e. the previous *frame* showed above the block). Now:
+     - a **design section** (`.section--dark/light/black`) lands **flush with the
+       top of the viewport** (`scroll-margin-top: 0`): the section *is* the screen,
+       its own top padding (`clamp(64px, 9vw, 116px)` ≥ the 63px pill) already
+       keeps the label clear of the nav, and nothing of the previous block is left
+       above it. Pinned sections are `section--light`, so it covers them too.
+     - `--anchor-offset` now applies only to targets that are *not* a padded
+       section — the contact card (`<aside id="contacts">`, 30px top padding, where
+       the nav would otherwise sit on its heading) — and is derived from the nav:
+       `calc(var(--nav-top) + var(--nav-h) + 1px)` (new `--nav-top` token, 14px
+       below 780px ⇒ 58px).
+     - `main.js` reads the resolved `scroll-margin-top` **off the target** instead
+       of parsing the token: `getPropertyValue` on a `calc()` custom property
+       returns the symbolic string (`calc(20px + 43px + 1px)`), so the old
+       `parseFloat` produced `NaN` and the jump silently landed at 0.
+- **Nav click on a pinned section** — `main.js` has a delegated click handler that
+  keeps a click from re-entering a pinned (scrollytelling) section you are already
+  standing on: while the viewport sits inside the runway the click is a true no-op
+  (`preventDefault`, no scroll, the current step is kept — clicking «Преимущества»
+  while reading `04/` stays on `04/`). `r.top` is unbounded below, so the earlier
+  test `r.top <= pad + 1 && …` also matched every position *past* the section start;
+  with the flush landing it is simply `r.top <= 1 && r.bottom >= innerHeight - 2`
+  (the offset is 0 for a pinned section). The `anchorOffset()` helper is gone with
+  it.
+  Verified headless (Chrome CDP, cache disabled — with `Page.captureScreenshot`
+  pumping frames, since rAF only runs when frames are produced):
+  - 1440×900 / 1280×800 / 1024×800: every **section** — «О нас», «Преимущества»,
+    «Вопросы» — lands with its top edge at **0**, and `document.elementsFromPoint`
+    at `y = 3` returns that section itself, i.e. **nothing** of the previous block
+    is left above the block (the nav floats over the section's own top padding:
+    label at 116px / 92px vs the 63px pill). «Преимущества» lands with its panel at
+    `top: 0`, a full screen tall.
+  - «Контакты» (the `<aside id="contacts">` card, only 30px top padding) keeps the
+    `--anchor-offset` clearance: top edge at **64px**, heading at 94px, clear of the
+    63px pill.
+  - 390×844: sections flush at 0 (label at 64px vs the 57px pill); «Контакты»
+    at 58px.
+  - Width sweep 360→1920 (820 tall): «Вопросы» always lands at 0 with the section
+    itself as the top-most element at `y = 3`; the label clears the pill by 7px
+    (≤711px) up to 53px (≥1280px).
+  - Footer `#how` link from the bottom of the page lands «Как работает» flush at 0
+    on `01/05`; a repeat click inside the runway is a no-op (step kept); a step
+    click still jumps to its step (`04/`); console clean, no page errors.
+  - **Known, pre-existing (not from this change):** opening a URL that already
+    carries a `#fragment` **cold** (a real reload, not an in-page click) can land
+    the page far from the target — the browser scrolls to the fragment before the
+    runways, webfonts and images settle, so the layout the scroll was computed
+    against is gone. Reproduced on **HEAD as well** (e.g. `#how` landed at 3327px
+    on `http://localhost:5173/#how`, `#faq` at 2495px on `file://…index.html#faq`).
+    Warm same-document fragment navigation (the nav/footer clicks, F5 with the
+    hash in a loaded page) is exact. Candidate fix: re-apply the fragment landing
+    after `sync()` / `window.load` when `location.hash` matches an element.
 
 ## Next (suggested)
 

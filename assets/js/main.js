@@ -277,14 +277,14 @@
       root.style.scrollBehavior = "auto"; /* the tween must not re-trigger smooth */
       requestAnimationFrame(frame);
     };
-    /* The distance the stylesheet keeps above an #anchor target. Read from the
-       token so it stays in sync whichever property implements it
-       (`scroll-margin-top` on the target, `scroll-padding-top` on the
-       scroller). */
-    var anchorOffset = function () {
-      var cs = getComputedStyle(document.documentElement);
-      var v = parseFloat(cs.getPropertyValue("--anchor-offset"));
-      if (isNaN(v)) v = parseFloat(cs.scrollPaddingTop);
+    /* How far above the target the landing spot sits, read straight off the
+       target's own `scroll-margin-top`: 0 for a design section (it fills the
+       screen, ADR 0005) and `--anchor-offset` for targets that are not a padded
+       section, such as the contact card. Reading the resolved property keeps the
+       tween in step with the stylesheet — including the smaller `--nav-top` on
+       narrow screens — instead of parsing the `calc()` token by hand. */
+    var landingOffset = function (target) {
+      var v = parseFloat(getComputedStyle(target).scrollMarginTop);
       return isNaN(v) ? 0 : v;
     };
 
@@ -303,15 +303,15 @@
       var p = pinnedFor(href);
       if (p) {
         var r = p.section.getBoundingClientRect();
-        /* Anchors stop `anchorOffset` above the target, so "already arrived" is
-           not r.top === 0 but r.top ≈ that offset. The whole pinned screen is
-           "open" while the viewport sits inside the runway: r.top at or above
-           the anchor line and the section still reaching past the bottom of the
-           screen. Then clicking its own menu item does nothing at all — not even
-           reset it to the first step. Above the runway (r.top larger) or past
-           it (r.bottom above the fold) the click still goes to the start. */
-        var pad = anchorOffset();
-        if (r.top <= pad + 1 && r.bottom >= window.innerHeight - 2) {
+        /* A pinned section stops flush with the top of the viewport, so
+           "already arrived" is r.top ≈ 0 — not r.top ≈ the anchor offset, as it
+           is for ordinary targets. The whole pinned screen is "open" while the
+           viewport sits inside the runway: r.top at or above the top of the
+           screen and the section still reaching past the bottom of it. Then
+           clicking its own menu item does nothing at all — not even reset it to
+           the first step. Above the runway (r.top larger) or past it (r.bottom
+           above the fold) the click still goes to the start. */
+        if (r.top <= 1 && r.bottom >= window.innerHeight - 2) {
           e.preventDefault();
           return;
         }
@@ -321,7 +321,7 @@
       /* Own the jump: work out the landing spot the stylesheet defines, freeze
          the scroll-driven switching (mute) and glide there quickly. */
       e.preventDefault();
-      var dest = target.getBoundingClientRect().top + window.scrollY - anchorOffset();
+      var dest = target.getBoundingClientRect().top + window.scrollY - landingOffset(target);
       mute();
       glideTo(dest, href);
     });

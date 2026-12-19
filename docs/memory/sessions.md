@@ -12,7 +12,7 @@ session that has not been told it is the integrator is an **agent**.
 
 | Session | Role | Branch | Worktree | Port | Owns | Since | Status |
 |---------|------|--------|----------|------|------|-------|--------|
-| S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory | 20:33 | active |
+| S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
 | S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
@@ -58,7 +58,48 @@ Each session appends to **its own** subsection; never edit another session's.
 
 ### S1 — integrator
 
-- _(nothing yet)_
+**Branch:** `main` · **Worktree:** `…/html/context_landing5` · **Port:** 5173
+
+- **Anchor landing (nav → block), 2026-12-19 ~21:00.** User: «при переходе по
+  панельке навигации страница останавливается выше, чем сам блок». Measured first
+  (headless Chrome over CDP, cache off): every nav link landed the target 96px
+  below the viewport top while the nav pill's bottom edge is at 63px, so a 33px
+  slice of the previous section stayed above the block — and «Преимущества» /
+  «Как работает» landed with their pinned panel 96px down instead of flush, i.e.
+  the pinned frame jumped up on the first scroll.
+  - **Decision** (user: «full screen for the pinned sections»; then, after round 2,
+    «пусть экран = экран»): ADR **0005**. A **design section**
+    (`.section--dark/light/black`) now lands **flush at 0** — it *is* the screen and
+    its own top padding keeps the label clear of the nav — so nothing of the
+    previous block is left above it. `--anchor-offset` survives only for targets
+    that are not a padded section (the contact card, 30px top padding) and is
+    derived from the nav: `calc(var(--nav-top) + var(--nav-h) + 1px)` (new
+    `--nav-top` token ⇒ 64px; 58px below 780px). `main.js` reads the resolved
+    `scroll-margin-top` off the **target** (parsing the `calc()` token gave `NaN`
+    ⇒ a 0px landing — caught during verification) and the pinned "already here"
+    test is now `r.top <= 1 && r.bottom >= innerHeight - 2`.
+  - **Round 2:** the first cut (64px for every anchor) still showed the previous
+    frame above «Вопросы» — measured `howBottom = 64` at the `#faq` landing — hence
+    the flush rule above.
+  - **Files:** `assets/css/styles.css`, `assets/js/main.js` (both claimed above),
+    new `docs/decisions/0005-anchor-landing-offsets.md`, `docs/decisions/README.md`,
+    `docs/memory/state.md` (this log folded in).
+  - **Checks:** no console errors / page errors; **sections land flush at 0**
+    («О нас», «Преимущества», «Вопросы») with `elementsFromPoint(y=3)` returning the
+    section itself — nothing of the previous block above; «Преимущества» panel at
+    `top: 0`; «Контакты» at 64px (58px at 390×844), heading clear of the pill;
+    footer `#how` from the page bottom lands flush at 0 on `01/05`; a repeat click
+    inside the runway is a no-op; a step click still jumps to `04/`.
+    Screenshots of all four landings in the session tmp dir.
+  - **Committed** on the user's go-ahead («коммить и погнали в мастер»):
+    «якоря: секция встаёт экраном в экран…» — `main` is clean at that commit.
+    S2's `demo/` (untracked in its own worktree) is **not** part of it.
+  - Found while testing (pre-existing, reproduced on HEAD, left for a separate
+    fix): a **cold** load of a URL that already has a `#fragment` lands wrong —
+    the browser scrolls before the runways/fonts settle. Recorded in `state.md`.
+- **Still open from the previous session:** S2's earlier edits to `state.md` /
+  `open-questions.md` (animation log, question #15) were already in `state.md` and
+  are left in place; S2 keeps working in its own worktree (`demo/` only).
 
 ### S2 — animations
 
@@ -78,14 +119,53 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
   - **Intro A1 approved** and now uses **B5's mechanic**: counter + arc fill
     **proportionally** to the value, same soft front. **Ceiling is 650** (`0 → 650`,
     650 = the whole arc) — done and verified on this branch (2026-12-19).
-  - **Idle B** to be chosen later (default stays B5 «шкала 0 ⇄ 600»).
+  - **Постоянная = конец интро (user, 2026-12-19).** New idle **B0 · стоп-кадр**
+    (default): holds the intro's end — number + full arc at the current value.
+    Added a live field **«Значение интро»** (`#value`, default 650) that edits the
+    number **at any moment**: it is the intro ceiling, the resting frame, and the
+    scale top (A1, B0, B5 and the static/reset frame all read `state.value`).
+    Changing it snaps the tile to the new stop-frame instantly.
+  - **Idle B** (B1–B5) to be chosen later; resting default is now **B0**
+    (stop-frame = end of intro), superseding the old «200» static value.
   - Gauge order starts at the arc's **bottom-left corner** (`orderAlongArc`).
 - **Checks (headless Chrome, CDP, cache disabled):** no console errors; all phase
-  variants run; `dotMoved = 0` everywhere (freeze probe); **A1 now counts 0 → 650,
-  fills proportionally and settles at the full arc (62/62)**; QA harness 19/19.
+  variants run; `dotMoved = 0` everywhere (freeze probe); A1 counts `0 → value`,
+  fills proportionally and settles at the full arc (62/62); the value field edits
+  the number live and B5's max follows it; QA harness 19/19.
+- **Extended to the other 8 tiles (2026-12-19 ~21:10).** New page `demo/tiles.html`
+  + `demo/tiles-data.js` covers **adv-1, adv-2, adv-4** and **step-1…step-5**.
+  Data comes from Figma by **SVG export** (`figma-bridge.save_screenshots`, format
+  `SVG`) of each tile frame — exact `<circle>`/`<rect>`/`<path>` vectors, parsed
+  into `window.CONTEXT_TILES_EXTRA` (dots `cx,cy,r[,fill-opacity]`; step labels kept
+  as raw SVG paths). `adv-3` stays on its own approved page `animations.html`.
+  - adv tiles: 200×200 frame, radius 30, **416 dots**. step tiles: 256×256 frame in
+    a 262×264 viewBox (bg rect at `3,8`), **1000–1259 dots**; their grid dots are
+    `fill-opacity 0.7`; step-1/step-5 carry the vector labels «[ ВСТАВЬТЕ ТЕЗИС ]» /
+    «[ ПОЛУЧИТЕ ВЫВОД ]».
+  - Variants: intro **A1–A4**, idle **B0–B4** (no counter — these tiles have no
+    number). Outro C stays hidden / omitted here too.
+  - **Checks (headless Chrome, CDP, cache off):** no console errors; per-tile dot
+    counts match the vectors; `dotMoved = 0` on every idle; rendered tiles match the
+    reference PNGs (adv-1/2/4, step-1…step-5).
+- **Закреплено по плиткам + новый A5 (user, 2026-12-19 ~21:35).**
+  - **adv-1** и **adv-2** — **A1 · B4** (пульс ядра); **adv-4** — **A5 · B4**;
+    **step-1** — **A4 · B4**. Picked as each tile's default (a green «закреплено»
+    chip in the caption); step-2…step-5 still start on A1 · B0.
+  - **New intro `A5 · сборка слева направо`** — dots appear column by column with a
+    crisp left→right front (delay ∝ normalized `x`). Added for **adv-4**.
+  - **`A4` is now tile-aware:** when the pattern's features fall into ≤8 clean rows
+    (only **step-1**: 6 rows) they animate as **one continuous top→bottom sequence**
+    — measured uniform **78 ms** row step straight across the top/bottom gap, no
+    «two halves» pause; other tiles keep the index stagger.
+  - **Checks:** no console errors; `A5` delay↔`cx` correlation **0.998** (strict
+    left→right); no animation-induced geometry change (the one transformed element
+    is step-1's static label rect `translate(52 122)` from the design); mid-flight
+    frames confirm the fronts (session tmp dir).
 - **Open question #15** in `open-questions.md` is the long form; the integrator
   folds this log there on merge.
-- **Next:** confirm 650 reads well on the demo; then per-code approval of the
-  idle; roll-out to `main.js` (with `prefers-reduced-motion`) only after approval.
+- **Next:** user reviews the four locked pairs on `demo/tiles.html` (port **5174**);
+  then the remaining tiles (step-2…step-5) and roll-out to `main.js` (with
+  `prefers-reduced-motion`) only after approval. Still open: confirm the **650**
+  default on the scoring demo reads well.
 
 _(This log is S2's own; the integrator moves relevant bits into `state.md` on merge.)_
