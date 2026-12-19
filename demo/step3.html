@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Демо · плитка «данные» (step-3) — качание планеты</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arsenal:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --orange:#fc6030; --grey:#7d818a;
+      --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --bracket:"Roboto Mono", ui-monospace, monospace;
+      --panel:#141519; --line:#25272c; --line-2:#33363c;
+      --txt:#e9e9ea; --dim:#9aa0a8; --dim-2:#63676e;
+    }
+    *,*::before,*::after{box-sizing:border-box;}
+    html,body{margin:0;}
+    body{
+      background:radial-gradient(1200px 600px at 80% -10%, #1a1c22 0%, #0e0f11 55%) #0e0f11;
+      color:var(--txt); font-family:var(--mono); font-size:15px; line-height:1.55;
+      padding:34px clamp(16px,4vw,56px) 96px; -webkit-font-smoothing:antialiased;
+    }
+    h1,h2,h3{margin:0;}
+    .top{max-width:1080px;margin:0 auto 26px;}
+    .tag{display:inline-block;margin:0 0 14px;padding:4px 11px;border:1px solid var(--line-2);
+      border-radius:999px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);}
+    .top h1{font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:-.01em;line-height:1.15;}
+    .top__sub{margin:12px 0 0;max-width:900px;color:#b7bcc4;font-size:14px;}
+    .top__sub b{color:#fff;font-weight:600;}
+    main{max-width:1080px;margin:0 auto;display:grid;gap:22px;}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px clamp(16px,2.4vw,26px);}
+
+    .stage{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:26px;align-items:start;}
+    @media (max-width:760px){.stage{grid-template-columns:1fr;}}
+    .tilewrap{position:relative;width:340px;max-width:100%;}
+    .tilewrap svg{display:block;width:100%;height:auto;}
+    .tilewrap .png{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+    .cap{margin:12px 0 0;color:var(--dim);font-size:12px;letter-spacing:.05em;text-transform:uppercase;}
+    .cap b{color:#fff;}
+
+    .row{margin:0 0 16px;}
+    .row__title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;}
+    .row__title span{color:var(--dim-2);text-transform:none;letter-spacing:0;}
+    .opts{display:flex;flex-wrap:wrap;gap:8px;}
+    .opt,.btn{font:inherit;color:var(--txt);background:#191b20;border:1px solid var(--line-2);
+      border-radius:10px;padding:7px 12px;cursor:pointer;transition:border-color .15s,background .15s,color .15s;}
+    .opt:hover,.btn:hover{border-color:#4a4e57;}
+    .opt[aria-pressed="true"],.btn--primary{background:var(--orange);color:#160a05;border-color:var(--orange);font-weight:600;}
+    .btn--ghost{background:transparent;}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px;}
+    .field{color:var(--dim);font-size:13px;display:inline-flex;align-items:center;gap:7px;}
+    select,input[type=number]{font:inherit;color:var(--txt);background:#191b20;border:1px solid var(--line-2);border-radius:9px;padding:6px 9px;}
+    .status{margin:14px 0 0;color:#c9cdd4;font-size:13px;min-height:1.4em;}
+    .status b{color:var(--orange);}
+
+    .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;}
+    .lcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;}
+    .lcard h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange);margin:0 0 10px;}
+    .lcard dl{margin:0;display:grid;gap:9px;}
+    .lcard dt{color:#fff;font-weight:600;font-size:13px;}
+    .lcard dd{margin:3px 0 0;color:#aab0b8;font-size:13px;}
+    .notes{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;color:#aab0b8;font-size:13px;}
+    .notes b{color:#fff;}
+    .notes ul{margin:8px 0 0;padding-left:18px;display:grid;gap:7px;}
+    .notes code{font-family:var(--bracket);color:#ffb69e;background:#1c1d22;padding:1px 6px;border-radius:6px;}
+    [hidden]{display:none !important;}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <span class="tag">демо · step-3 «данные»</span>
+    <h1>Постоянная для step-3: качание планеты</h1>
+    <p class="top__sub">
+      Отдельное демо только для <b>step-3</b>. Диск плитки трактуется как <b>сфера</b>.
+      <b>P1–P3</b> бегут по ней текстурой яркости — точки стоят на месте.
+      <b>P4</b> — настоящая 3D-планета: плотный глобус из точек плавно качается
+      на <b>±10°</b> туда-обратно, по нему плывут светлые <b>континенты</b>.
+      Интро — уже утверждённое <b>A1</b>.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="stage">
+        <div>
+          <div class="tilewrap" id="tilewrap"><!-- svg injected --></div>
+          <p class="cap" id="tileCap">step-3 · данные</p>
+        </div>
+
+        <div>
+          <div class="row">
+            <h2 class="row__title">Постоянная <span>— качание планеты</span></h2>
+            <div class="opts" data-group="idle" id="idle">
+              <button type="button" class="opt" data-v="P0">P0 · стоп-кадр</button>
+              <button type="button" class="opt" data-v="P1">P1 · меридианы</button>
+              <button type="button" class="opt" data-v="P2">P2 · континенты</button>
+              <button type="button" class="opt" data-v="P3">P3 · газовый гигант</button>
+              <button type="button" class="opt" data-v="P4">P4 · 3D-планета</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" id="playIntro">▶ Интро A1 → постоянная</button>
+            <button type="button" class="btn" id="playIdle">Только постоянная</button>
+            <button type="button" class="btn btn--ghost" id="reset">Стоп / сброс</button>
+            <span class="field">Скорость:
+              <select id="speed">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </span>
+            <span class="field">Цикл:
+              <select id="period">
+                <option value="16000">медленно (16 с)</option>
+                <option value="10000" selected>средне (10 с)</option>
+                <option value="6000">быстро (6 с)</option>
+              </select>
+            </span>
+            <span class="field">Масштаб:
+              <select id="zoom">
+                <option value="240">240 px</option>
+                <option value="340" selected>340 px</option>
+                <option value="440">440 px</option>
+              </select>
+            </span>
+            <span class="field"><input type="checkbox" id="globe" /> Глобус (P4)</span>
+            <span class="field"><input type="checkbox" id="png" /> PNG для сверки</span>
+          </div>
+
+          <p class="status" id="status">—</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="legend">
+      <div class="lcard">
+        <h3>Варианты</h3>
+        <dl>
+          <div><dt>P0 · стоп-кадр</dt><dd>Статичный кадр дизайна (конец интро), без движения.</dd></div>
+          <div><dt>P1 · меридианы</dt><dd>Светлые меридиональные полосы бегут по диску, точки плитки стоят.</dd></div>
+          <div><dt>P2 · континенты</dt><dd>Мягкие пятна-материки плывут по текстуре, точки плитки стоят.</dd></div>
+          <div><dt>P3 · газовый гигант</dt><dd>Широтные полосы (как у Юпитера) плюс медленный вихрь-шторм.</dd></div>
+          <div><dt>P4 · 3D-планета</dt><dd>Настоящий глобус: плотная сфера из точек плавно <b>качается на ±10°</b> туда-обратно, по ней плывут светлые <b>континенты</b>; к лимбу точка гаснет и уходит за край. Кольцо-узор плитки при этом прячется. <b>Единственный вариант, где двигается геометрия.</b></dd></div>
+        </dl>
+      </div>
+      <div class="lcard">
+        <h3>Как устроено</h3>
+        <dl>
+          <div><dt>Сфера</dt><dd>Центр диска ≈ (138, 135), радиус ≈ 104 в системе плитки. В P4 глобус — своя сетка точек (~2200 шт.) равными полосами по <code>sin φ</code> (шаг ≈ 7), узор плитки прячется, фоновая сетка и фон остаются.</dd></div>
+          <div><dt>Только яркость</dt><dd>В P1–P3 позиции точек не меняются: у каждой считается <code>lat/lon</code> на сфере и берётся текстура в точке <code>lon − фаза</code>. В P4 позиция пересчитывается по <code>x = R·cosφ·sin(λ+θ)</code>.</dd></div>
+          <div><dt>Объём</dt><dd>Лимб-затемнение (к краю темнее) и боковой свет слева дают ощущение шара; континенты делают точки крупнее и ярче. Радиус ограничен половиной шага — точки не накладываются.</dd></div>
+          <div><dt>Горизонт</dt><dd>Обод — тонкое кольцо ровно по силуэту шара (<code>R</code>), ярче на светлой стороне. В решётке крайние точки сжимаются к краю и «схлопываются», поэтому горизонт читается этим кольцом, а не решёткой.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="notes">
+      <b>Заметки.</b>
+      <ul>
+        <li><b>P1–P3</b> — геометрия точек не двигается, как и в остальных плитках: вращение читается за счёт бегущей текстуры яркости.</li>
+        <li><b>P4</b> — исключение: это настоящий глобус, и он включается галкой <b>«Глобус (P4)»</b> (<b>по умолчанию выключена</b>). Сетка точек генерируется по сфере, позиция пересчитывается (<code>x = R·cosφ·sin(λ+θ)</code>), у лимба точка гаснет и уходит за край. Планета плавно <b>качается на ±10°</b> туда-обратно (синус, без полного оборота). «Континенты» — мягкие пятна в координатах сферы, плывут вместе с планетой. Радиус точки ограничен половиной шага соседей — <b>точки не накладываются</b> и не касаются при качании. Если галка снята, P4 вместо глобуса вращает точки самого узора плитки — а он кольцом, поэтому рассыпается в дуги.</li>
+        <li>Размер точек в P4 зафиксирован как «средние» (0.65×) — и у глобуса, и у точек самой плитки.</li>
+        <li>Цикл замыкается: текстура периодична по долготе, поэтому петля бесшовная.</li>
+        <li>Интро <b>A1 · сборка</b> — из общего демо, без изменений.</li>
+        <li>В проде — уважать <code>prefers-reduced-motion</code> (показывать P0).</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="tiles-data.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var NS = "http://www.w3.org/2000/svg";
+    var DATA = window.CONTEXT_TILES_EXTRA || {};
+    var NAME = "step-3", TITLE = (DATA[NAME] && DATA[NAME].title) || "данные";
+
+    /* ---------- Сфера ---------- */
+    var CX = 138, CY = 135, R = 105;
+    var TAU = Math.PI * 2;
+    /* качание вместо полного оборота: ±10° */
+    var AMP = 10 * Math.PI / 180;
+    /* шаг между соседними точками глобуса (единицы плитки) */
+    var GRID = 7;
+
+    /* Настройки глобуса (P4): лимб-затенение (мягкий шар) и обод горизонта. */
+    var TUNE = {
+      limbFloor: 0.16, limbPow: 0.60          /* лимб-затемнение: у края темнее */
+    };
+
+    /* ---------- Материки (lat, lon, размер, вес) ---------- */
+    var CONT = [
+      { lat: 0.30, lon: 0.15, s: 0.50, a: 1.10 },
+      { lat: -0.40, lon: 0.95, s: 0.34, a: 0.95 },
+      { lat: 0.08, lon: -1.35, s: 0.42, a: 1.00 },
+      { lat: -0.20, lon: 2.90, s: 0.30, a: 0.80 },
+      { lat: 0.62, lon: -2.55, s: 0.34, a: 0.85 },
+      { lat: -0.68, lon: 1.90, s: 0.26, a: 0.70 }
+    ];
+
+    function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function angDist(a, b) { var d = Math.abs(a - b) % TAU; return Math.min(d, TAU - d); }
+    function wrapPi(a) { a = a % TAU; if (a > Math.PI) a -= TAU; if (a < -Math.PI) a += TAU; return a; }
+
+    /* ---------- Континенты: мягкие пятна в координатах сферы ---------- */
+    function continentField(lat, lon) {
+      var acc = 0, i, c, dLat, dLon;
+      for (i = 0; i < CONT.length; i++) {
+        c = CONT[i];
+        dLat = lat - c.lat;
+        dLon = wrapPi(lon - c.lon) * Math.cos(lat * 0.7);
+        acc += c.a * Math.exp(-(dLat * dLat + dLon * dLon) / (2 * c.s * c.s));
+      }
+      return clamp01(acc);
+    }
+
+    /* ---------- Текстуры (lon уже со сдвигом фазы) ---------- */
+    function texture(v, lat, lon) {
+      if (v === "P1") {
+        /* меридианы: узкие светлые полосы (3 на видимом диске) */
+        return Math.pow(0.5 + 0.5 * Math.cos(6 * lon), 2.2);
+      }
+      if (v === "P2") {
+        /* континенты */
+        var acc = 0.06, i, c, dLat, dLon, dd;
+        for (i = 0; i < CONT.length; i++) {
+          c = CONT[i];
+          dLat = lat - c.lat;
+          dLon = angDist(lon, c.lon) * Math.cos(lat * 0.7);
+          dd = dLat * dLat + dLon * dLon;
+          acc += c.a * Math.exp(-dd / (2 * c.s * c.s));
+        }
+        return clamp01(acc);
+      }
+      if (v === "P3") {
+        /* газовый гигант: широтные полосы + вихрь */
+        var belts = 0.5 + 0.5 * Math.cos(9 * lat + 0.9 * Math.sin(2 * lon));
+        var dl = angDist(lon, 0.6), st = Math.exp(-(dl * dl) / 0.10) * Math.exp(-Math.pow(lat + 0.35, 2) / 0.02);
+        return clamp01(0.18 + 0.64 * belts + 1.0 * st);
+      }
+      return 1;
+    }
+
+    /* ---------- SVG-плитка ---------- */
+    function svgEl(tag, attrs) {
+      var n = document.createElementNS(NS, tag);
+      if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
+    }
+    function parseDots(str) {
+      var arr = [], parts = (str || "").split(";"), i, v;
+      for (i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
+        v = parts[i].split(",");
+        arr.push({ x: +v[0], y: +v[1], r: +v[2], op: v[3] == null ? 1 : +v[3] });
+      }
+      return arr;
+    }
+
+    var state = { idle: "P1", speed: 1, period: 10000, globe: false, dotScale: 0.65 };
+    var current = null, rafId = 0, phase = 0, lastT = 0, elapsed = 0, gen = 0, timers = [], active = [];
+
+    function buildTile() {
+      var t = DATA[NAME];
+      var vb = t.vb || [0, 0, 262, 264];
+      var root = svgEl("svg", { viewBox: "0 0 " + vb[2] + " " + vb[3], role: "img", "aria-label": TITLE });
+      var inner = svgEl("g", { class: "inner" });
+      if (t.bg) inner.appendChild(svgEl("rect", { x: t.bg.x, y: t.bg.y, width: t.bg.w, height: t.bg.h, rx: t.bg.rx, fill: t.bg.fill }));
+
+      var dotsG = svgEl("g", { class: "dots" });
+      var dots = parseDots(t.dots), feature = [];
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        var pdx = d.x - CX, pdy = d.y - CY, rho = Math.sqrt(pdx * pdx + pdy * pdy);
+        var c = svgEl("circle", { cx: d.x, cy: d.y, r: d.r, fill: "#fff", "fill-opacity": d.op });
+        dotsG.appendChild(c);
+        var o = { x0: d.x, y0: d.y, r: d.r, r0: d.r, op: d.op, el: c, feature: d.r > 0.6, dist: rho, inside: rho < R };
+        if (o.inside) {
+          /* точка на сфере: глубина и долгота из ортографической проекции */
+          var zz = Math.sqrt(R * R - rho * rho);
+          o.cosLat = Math.sqrt(1 - (pdy / R) * (pdy / R));
+          o.lat = Math.asin(Math.max(-1, Math.min(1, pdy / R)));
+          o.lon0 = Math.atan2(pdx, zz);
+          /* двойник с обратной стороны — чтобы вращение шло по кругу, без «опустошения» */
+          var tw = svgEl("circle", { cx: d.x, cy: d.y, r: d.r, fill: "#fff", "fill-opacity": d.op, opacity: 0 });
+          tw.style.display = "none";
+          dotsG.appendChild(tw);
+          o.tw = tw;
+        }
+        dots[i] = o;
+        if (o.feature) feature.push(o);
+      }
+
+      /* Глобус: точки равномерно по сфере. Полосы задаём с равным шагом по
+         sin φ (равные площади), поэтому в проекции ряды идут ровно, без
+         сгущения к полюсам; шаг между соседями ≈ GRID единиц. */
+      var lattice = [];
+      var BANDS = 30;
+      for (var bi = 0; bi < BANDS; bi++) {
+        var la = Math.asin(-1 + 2 * (bi + 0.5) / BANDS);
+        var cs = Math.cos(la);
+        var n = Math.max(6, Math.round(TAU * cs * R / GRID));
+        for (var k = 0; k < n; k++) {
+          var lo = (k / n) * TAU;
+          var lc = svgEl("circle", { cx: CX, cy: CY + R * Math.sin(la), r: 1.4, fill: "#fff", "fill-opacity": 1, opacity: 0, "data-globe": "1" });
+          lc.style.opacity = "0";
+          dotsG.appendChild(lc);
+          lattice.push({ lat: la, cosLat: cs, lon0: lo, el: lc });
+        }
+      }
+
+      /* Обод горизонта (P4): тонкое кольцо ровно по силуэту шара, ярче на
+         освещённой (левой) стороне. В решётке крайние точки сжимаются к краю и
+         «схлопываются» в нуль, поэтому горизонт читается отдельным кольцом;
+         оно рисуется контуром и с точками не конфликтует. */
+      var rimDefs = svgEl("defs");
+      var rimGrad = svgEl("linearGradient", { id: "rimGrad", x1: "0", y1: "0", x2: "1", y2: "0" });
+      rimGrad.appendChild(svgEl("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": "0.70" }));
+      rimGrad.appendChild(svgEl("stop", { offset: "0.55", "stop-color": "#fff", "stop-opacity": "0.32" }));
+      rimGrad.appendChild(svgEl("stop", { offset: "1", "stop-color": "#fff", "stop-opacity": "0.06" }));
+      rimDefs.appendChild(rimGrad);
+      var rim = svgEl("g", { class: "rim", opacity: 0 });
+      rim.appendChild(svgEl("ellipse", { cx: CX, cy: CY, rx: R, ry: R, fill: "none", stroke: "url(#rimGrad)", "stroke-width": 1.3 }));
+      rim.appendChild(svgEl("ellipse", { cx: CX, cy: CY, rx: R - 2.5, ry: R - 2.5, fill: "none", stroke: "#fff", "stroke-opacity": 0.07, "stroke-width": 4 }));
+      rim.insertBefore(rimDefs, rim.firstChild);
+      dotsG.appendChild(rim);
+      inner.appendChild(dotsG);
+
+      var label = null;
+      if (t.extra) { label = svgEl("g", { class: "label" }); label.innerHTML = t.extra; inner.appendChild(label); }
+      root.appendChild(inner);
+      var host = document.getElementById("tilewrap");
+      host.innerHTML = "";
+      host.appendChild(root);
+      current = { root: root, inner: inner, dots: dots, feature: feature, label: label, lattice: lattice, rim: rim };
+      return current;
+    }
+
+    /* ---------- Рисование кадра планеты ---------- */
+    /* P1–P3: только яркость — точки стоят, бежит текстура */
+    function paintBrightness() {
+      var dots = current.dots;
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        if (d.tw) d.tw.style.display = "none";
+        var dx = d.x0 - CX, dy = d.y0 - CY, rho2 = dx * dx + dy * dy;
+        if (rho2 >= R * R) { d.el.style.opacity = ""; continue; }   /* вне диска — фон */
+        var z = Math.sqrt(R * R - rho2);
+        var u = z / R;                                              /* 1 в центре, 0 на лимбе */
+        var lat = Math.asin(dy / R);
+        var lon = Math.atan2(dx, z) - phase;                        /* вращение */
+        var tex = texture(state.idle, lat, lon);
+        var limb = 0.16 + 0.84 * Math.pow(u, 0.75);                 /* лимб-затемнение → объём */
+        var light = 0.86 + 0.14 * clamp01((-dx * 0.62 - dy * 0.62) / R + 0.5);
+        var v = d.op * (0.08 + 0.94 * tex) * limb * light;
+        d.el.style.opacity = clamp01(v).toFixed(3);
+      }
+    }
+
+    /* P4 — «планета». По умолчанию: сгенерированный глобус из точек, по его
+       поверхности плывут континенты. Если чекбокс «Глобус» снят — вместо
+       глобуса честно вращаются точки самой плитки (наглядно видно, почему
+       кольцо узора превращается в дуги). */
+    function paintGeometry() {
+      if (state.globe) paintGlobe(); else paintTileRotation();
+    }
+
+    /* прячем точки-особенности плитки, фоновую сетку оставляем */
+    function hideTileDots() {
+      var dots = current.dots;
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        if (d.tw) d.tw.style.display = "none";
+        if (d.feature) { d.el.style.opacity = "0"; continue; }
+        d.el.setAttribute("cx", d.x0);
+        d.el.setAttribute("r", d.r0);
+        d.el.style.opacity = "";
+      }
+    }
+
+    /* Глобус: плотная сфера из точек + континенты + лимб и боковой свет */
+    function paintGlobe() {
+      hideTileDots();
+      if (current.rim) current.rim.style.opacity = "1";
+      var lat = current.lattice;
+      if (!lat) return;
+      for (var j = 0; j < lat.length; j++) {
+        var q = lat[j];
+        var qlon = q.lon0 + phase;
+        var depth = q.cosLat * Math.cos(qlon);        /* z/R: 1 спереди, 0 на лимбе */
+        if (depth <= 0) { q.el.style.opacity = "0"; continue; }
+        var c = continentField(q.lat, qlon);
+        var sx = q.cosLat * Math.sin(qlon);           /* -1 слева, +1 справа */
+        var limb = TUNE.limbFloor + (1 - TUNE.limbFloor) * Math.pow(depth, TUNE.limbPow);
+        var light = 0.72 + 0.28 * clamp01(-sx * 1.1 + 0.45);   /* свет слева */
+        /* радиус ограничен половиной шага соседей — точки не накладываются;
+           горизонтальный шаг по проекции = GRID·|cos λ| (сжимается к лимбу) */
+        var rMax = 0.40 * GRID * Math.abs(Math.cos(qlon));
+        var rWant = state.dotScale * (1.05 + 0.75 * c * (0.5 + 0.5 * depth));
+        var r = Math.min(rWant, rMax);
+        q.el.setAttribute("cx", (CX + R * sx).toFixed(2));
+        q.el.setAttribute("cy", (CY + R * Math.sin(q.lat)).toFixed(2));
+        q.el.setAttribute("r", r.toFixed(2));
+        q.el.style.opacity = clamp01(limb * light * (0.16 + 0.80 * c)).toFixed(3);
+      }
+    }
+
+    /* Честное вращение точек самой плитки по сфере (без глобуса) */
+    function paintTileRotation() {
+      hideLattice();
+      var dots = current.dots;
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        if (!d.inside) {
+          if (d.tw) d.tw.style.display = "none";
+          d.el.setAttribute("cx", d.x0);
+          d.el.setAttribute("r", d.r0);
+          d.el.style.opacity = "";
+          continue;
+        }
+        var lon = d.lon0 + phase;
+        var depth = d.cosLat * Math.cos(lon);
+        emitSphereDot(d, d.el, lon, depth);
+        if (-depth > 0) {
+          d.tw.style.display = "";
+          emitSphereDot(d, d.tw, lon + Math.PI, -depth);
+        } else {
+          d.tw.style.display = "none";
+        }
+      }
+    }
+
+    function hideLattice() {
+      if (current.rim) current.rim.style.opacity = "0";
+      var lat = current.lattice;
+      if (!lat) return;
+      for (var j = 0; j < lat.length; j++) lat[j].el.style.opacity = "0";
+    }
+
+    /* одна точка узора на сфере: позиция, «материк» и лимб-затемнение */
+    function emitSphereDot(d, el, lon, depth) {
+      var c = continentField(d.lat, lon);
+      var shade = depth > 0 ? (0.12 + 0.88 * Math.pow(depth, 0.55)) : 0;
+      el.setAttribute("cx", (CX + R * d.cosLat * Math.sin(lon)).toFixed(2));
+      el.setAttribute("r", (d.r0 * (1 + 0.55 * c) * state.dotScale).toFixed(2));
+      el.style.opacity = (shade * (0.34 + 0.66 * c) * (0.72 + 0.28 * d.op)).toFixed(3);
+    }
+
+    function paint() { if (state.idle === "P4") paintGeometry(); else { hideLattice(); paintBrightness(); } }
+
+    /* Возврат точек в исходные позиции (после P4) */
+    function restoreGeo() {
+      var dots = current.dots;
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        if (d.inside) { d.el.setAttribute("cx", d.x0); d.el.setAttribute("r", d.r0); }
+        if (d.tw) { d.tw.style.display = "none"; d.tw.style.opacity = "0"; d.tw.setAttribute("r", d.r0); }
+      }
+      hideLattice();
+    }
+
+    function staticFrame() {
+      restoreGeo();
+      var dots = current.dots;
+      for (var i = 0; i < dots.length; i++) dots[i].el.style.opacity = "";
+    }
+
+    function loop(now) {
+      if (!lastT) lastT = now;
+      var dt = now - lastT; lastT = now;
+      if (dt > 120) dt = 120;
+      elapsed += dt * state.speed;
+      /* качание: ±AMP, плавно туда и обратно (синус), а не полный оборот */
+      phase = AMP * Math.sin((elapsed / state.period) * TAU);
+      paint();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    /* ---------- Жизненный цикл ---------- */
+    function stopAll() {
+      cancelAnimationFrame(rafId);
+      for (var i = 0; i < active.length; i++) { try { active[i].cancel(); } catch (e) {} }
+      active.length = 0;
+      for (var j = 0; j < timers.length; j++) clearTimeout(timers[j]);
+      timers.length = 0;
+      rafId = 0;
+    }
+    function later(ms, fn) { var id = setTimeout(fn, ms / state.speed); timers.push(id); return id; }
+    function anim(el, kf, o) {
+      o = o || {};
+      var opt = { fill: o.fill || "both" };
+      if (o.duration != null) opt.duration = o.duration / state.speed;
+      if (o.delay != null) opt.delay = o.delay / state.speed;
+      if (o.easing) opt.easing = o.easing;
+      var a = el.animate(kf, opt);
+      active.push(a);
+      return a;
+    }
+
+    /* ---------- Интро A1 (сборка от центра) ---------- */
+    function intro() {
+      stopAll(); staticFrame();
+      setStatus("интро <b>A1</b> · сборка…");
+      var feat = current.feature.slice().sort(function (a, b) { return a.dist - b.dist; });
+      for (var i = 0; i < feat.length; i++)
+        anim(feat[i].el, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: i * 7, easing: "ease-out" });
+      var grid = current.dots.filter(function (d) { return !d.feature; });
+      for (var k = 0; k < grid.length; k++)
+        anim(grid[k].el, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 240 + Math.random() * 220, easing: "ease-out" });
+      if (current.label) anim(current.label, [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 200, easing: "ease-out" });
+      later(1000, startIdle);
+    }
+
+    function startIdle() {
+      stopAll();
+      if (state.idle === "P0") { staticFrame(); setStatus("постоянная <b>P0</b> · стоп-кадр"); return; }
+      if (state.idle !== "P4") restoreGeo();
+      phase = 0; lastT = 0; elapsed = 0;
+      rafId = requestAnimationFrame(loop);
+      setStatus("постоянная <b>" + state.idle + "</b> · качание ±10° · " + (state.period / 1000) + " с/цикл");
+    }
+
+    function reset() { stopAll(); staticFrame(); setStatus("стоп · статичный кадр"); }
+
+    /* ---------- Ввод ---------- */
+    function setStatus(html) { document.getElementById("status").innerHTML = html; }
+    function setGroup(v) {
+      var g = document.querySelector('[data-group="idle"]');
+      Array.prototype.forEach.call(g.querySelectorAll(".opt"), function (b) {
+        b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false");
+      });
+    }
+
+    function init() {
+      if (!DATA[NAME]) {
+        document.querySelector("main").insertAdjacentHTML("afterbegin",
+          '<p style="color:#ff8f6b">Не загрузился demo/tiles-data.js — откройте страницу из папки demo.</p>');
+        return;
+      }
+      buildTile();
+      setGroup(state.idle);
+      document.getElementById("tileCap").innerHTML = "плитка <b>step-3</b> · " + TITLE;
+
+      document.getElementById("idle").addEventListener("click", function (e) {
+        var b = e.target.closest(".opt"); if (!b) return;
+        state.idle = b.dataset.v; setGroup(state.idle); startIdle();
+      });
+      document.getElementById("playIntro").addEventListener("click", intro);
+      document.getElementById("playIdle").addEventListener("click", startIdle);
+      document.getElementById("reset").addEventListener("click", reset);
+      document.getElementById("speed").addEventListener("change", function (e) { state.speed = parseFloat(e.target.value); });
+      document.getElementById("period").addEventListener("change", function (e) { state.period = parseFloat(e.target.value); });
+      document.getElementById("zoom").addEventListener("change", function (e) { document.getElementById("tilewrap").style.width = e.target.value + "px"; });
+      document.getElementById("globe").addEventListener("change", function (e) {
+        state.globe = e.target.checked;
+        if (rafId) paint();                       /* применяем сразу, если идёт качание */
+        else if (state.idle === "P4") { staticFrame(); paint(); }
+      });
+
+      var img = document.createElement("img");
+      img.className = "png"; img.id = "pngOverlay"; img.alt = ""; img.hidden = true;
+      img.src = "../assets/img/step-3.png";
+      document.getElementById("tilewrap").appendChild(img);
+      document.getElementById("png").addEventListener("change", function (e) { img.hidden = !e.target.checked; });
+
+      intro();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
