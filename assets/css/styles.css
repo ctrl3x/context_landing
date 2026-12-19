@@ -564,6 +564,15 @@ section { position: relative; overflow: hidden; }
   column-gap: clamp(24px, 7.5vw, 96px);
   align-items: start;
 }
+/* The block is centred against the illustration, so its height must not depend
+   on which step is active — otherwise a long description (04/) grows the block
+   past the tab list and the whole list + text jumps up. In the design the list
+   always sets the height, so take the description out of the intrinsic height
+   (it still lays out from the block's top edge, flush with the list). Desktop
+   only — under 1024px `.card__body` becomes `display: contents`. */
+@media (min-width: 1025px) {
+  .card--adv .card__body > .card__text { height: 0; }
+}
 
 /* How it works: steps · illustration · description. The step list and the
    description both start at the card's inner top edge; the 256px illustration
@@ -590,7 +599,10 @@ section { position: relative; overflow: hidden; }
 .card__text {
   font-family: var(--sans);
   font-size: clamp(16px, 1.4vw, 18px);
-  line-height: 1.5;
+  /* the design sets the card copy at 125.4% (≈1.25), not 1.5 — the looser
+     value made the longest step (04/, seven lines) taller than the tab list,
+     so the centred list/text block jumped up ~9px when that step activated */
+  line-height: 1.25;
   color: #111;
 }
 .card__text p + p { margin-top: 16px; }
@@ -993,6 +1005,18 @@ section { position: relative; overflow: hidden; }
   .card--adv .card__text { grid-column: 1 / -1; }
   .card--how { grid-template-columns: minmax(0, 1fr) 220px; }
   .card--how .card__text { grid-column: 1 / -1; }
+
+  /* Stacked, the description sits under the tabs, so a longer step grows the
+     card — and while the section is pinned (scrolly, ≥900px) the screen
+     centres its content, so the whole screen, heading included, used to lift
+     ~20px when the longest step (advantages 04/, how 05/) came in. Reserve the
+     height of that longest step so the card keeps one height for every step,
+     exactly as it does on desktop, where the 200/256px illustration sets it:
+     4 lines at 125% = 5em (advantages), + the 16px paragraph gap ≈ 6em (how).
+     Only while pinned — the click-through layouts keep a snug card. */
+  .adv.is-scrolly .card__text { min-height: 5em; }
+  .how.is-scrolly .card__text { min-height: 6em; }
+
   .faq__grid { grid-template-columns: 1fr; }
   .contact { max-width: 460px; }
 }
