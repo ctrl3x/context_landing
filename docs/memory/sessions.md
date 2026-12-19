@@ -120,6 +120,53 @@ Each session appends to **its own** subsection; never edit another session's.
     ~4px of the design.
   - **Committed** on the user's go-ahead («да, закоммитить») — the commit right
     after the anchor one (`8564fa9`).
+- **Footer brought back to the design, 2026-12-19 ~22:15.** User: «футтер не
+  соответствует разметке» → scope «всё сразу — прогнать футер по макету».
+  - **Located the real node:** `TV - footer` = **`2579:81803`** inside `TV - вопросы`
+    (`2579:68357`), 1280×350 — it is **not** one of the 13 children of the desktop
+    frame `2579:4658` (that is why earlier passes missed it).
+  - **Socials rebuilt from the exact Figma vectors** (`get_screenshot` SVG:
+    Telegram `2579:87389`, VK monogram `2579:87387`, sparkle `2579:87384`) — white
+    shapes whose glyph is a **cut-out**, replacing the old «white tile + `VK` text»
+    placeholders; gap 18 → **30px**, right edge now 1198 (= design).
+  - **Background = `Ellipse 269`** (`2579:81804`): 1153×709 ellipse centred at
+    50 % / 110.6 %, vertical gradient `#7d818a` → `#fff` (33.17 %) → `#fd3d01`, 50 %
+    opacity, **64.8px** layer blur. Now implemented faithfully as `.footer::before`
+    (`border-radius: 50%` + `filter: blur()`), replacing the flat radial guess.
+  - Content box narrowed to the footer's own **82px** inset
+    (`clamp(20px, 6.4vw, 82px)`); `padding-top` 64 → ~50px; footer height 322 → **350**
+    (= design). Tokens recorded in `design-notes.md`.
+  - **Checks** (headless CDP, cache off): **0 console errors**, no horizontal
+    overflow at 1280 / 1024 / 768 / 390 / 360; at 1280 social gap 30px, footer h=350,
+    socials right edge 1198, `[` ink x=82; background column profiles match
+    `.figma-cache/z-design-footer-real.png` within **1–2 levels** (`px.mjs`/`col.mjs`
+    scans in the session tmp dir).
+  - **Note:** the reference render carries a ~6-level darker band across the links
+    row; the links frame `2579:87391` has **no fill**, so that band is an artifact of
+    the render, not a design element — nothing was added for it.
+  - **Files:** `index.html`, `assets/css/styles.css` (both mine). **Committed** as
+    `465f730` («футер по макету…»), 2026-12-19 22:02 — this log entry was pending.
+- **«03 → 04 прыжок по вёрстке», 2026-12-19 ~22:40.** User: «03-04 прыжок по верстке».
+  - **Причина (измерено: CDP, кэш off).** В `#advantages` блок `.card__body`
+    (список + описание) центрируется по 200px иллюстрации, а его высота зависела
+    от активного шага: на `04/` описание становится длиннее списка, поэтому весь
+    блок — и список, и текст — поднимался на **~9px**. Усугублял `line-height: 1.5`
+    у описания, тогда как в макете **125.4 %** (`styles.lineHeight` узла
+    `2579:122001`), т.е. текст шага 04/ занимал 7 строк / 189px.
+  - **Правки** (`assets/css/styles.css`, мои): `1.` `.card__text { line-height: 1.25 }`
+    — как в макете; `2.` `@media (min-width: 1025px) .card--adv .card__body >
+    .card__text { height: 0 }` — высоту блока всегда задаёт список (в макете
+    карточку держит иллюстрация, а описание лежит сверху вровень со списком);
+    `3.` в стопке ≤1024, пока секция закреплена (`.is-scrolly`), описанию
+    зарезервирована высота самого длинного шага (`5em` = adv 04/, `6em` = how 05/),
+    иначе карточка росла и вместе с заголовком уезжал весь экран на ~20px.
+  - **Проверка** (headless CDP, кэш off, **0 ошибок консоли**): дорожка секции
+    стабильна (`textTop` не меняется ни на одном шаге) в `#advantages` и `#how` на
+    ширинах **900 / 1000 / 1024 / 1025 / 1080 / 1200 / 1280 / 1440 / 1512**;
+    совпадение с макетом не пострадало (колонки в пределах +4px от макета, шаг
+    строк описания 21–24px как в кадре `d-adv1.png`); мобильные 390 / 360 —
+    стопка как была, горизонтального переполнения нет.
+  - **Файл:** `assets/css/styles.css`. **Закоммичено** — `34ffc86`.
 
 ### S2 — animations
 
@@ -198,6 +245,35 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
     (дизайн восстановлен) и `transform` не появляется; A5 corr 0.998; строки A4 у step-1
     по-прежнему ровно 78 мс; заморозка — «трансформированные» элементы только статические
     подписи (≤1 на плитку, не меняется между вариантами).
+- **step-3 · вращение планеты (user, 2026-12-19 ~22:05).** User: idle for step-3 must
+  be *special* — «крутиться как 3-d модель планеты», asked for a few variants.
+  New standalone page **`demo/step3.html`** (+ the shared `demo/tiles-data.js`),
+  intro = the approved **A1**. The disc (centre ≈ (138, 135), **R ≈ 105**) is read as
+  a sphere.
+  - **P1 · меридианы / P2 · континенты / P3 · газовый гигант** — **brightness only**:
+    each dot keeps its position, its opacity samples a rotating texture at
+    `(lat, lon − phase)` with limb darkening. Seamless loop.
+  - **P4 · 3D-планета** — *the chosen direction* (user picked P4 and asked to
+    «добавь континенты на планету»). The design's own dots turned out to form a
+    **ring**, not a disc, so rotating them as-is smears into arcs — therefore P4
+    generates its **own dense globe**: a lat/lon dot lattice (~2400 dots) on the
+    sphere, with back-side dots hidden, limb darkening + left side light, and
+    **bright continents** (soft gaussian blobs in sphere coords, radius/opacity ∝
+    landmass). The tile's ring/feature dots hide during P4; the tile's grey rect +
+    fine background grid stay.
+  - **Motion = swing, not spin (user, ~22:40):** «пусть крутится не на 360 градусов
+    а 10 в одну плавно и 10 обратно плавно». So the longitude offset is
+    `θ = 10°·sin(2π·t / period)` — a gentle ±10° oscillation (period selectable
+    6/10/16 s), no full revolution; the loop is inherently seamless.
+  - **Comparison toggle** «Глобус (P4)»: unchecking it rotates the tile's own ring
+    dots instead — visibly degenerates to arcs, documenting *why* the globe is
+    generated rather than derived.
+  - **Checks (headless CDP, cache off):** no console errors; P0–P3 leave dot
+    positions untouched (`cx` shift = 0), P4 shifts ~1220; a globe dot's `cx`
+    swings **36.4 px**, matching `2·R·sin 10° = 36.5`; brightness spread 0→1.
+  - **Open:** P1–P3 kept only as alternative texture idles (they read weakly);
+    the recommended answer is **P4**. Confirmed with the user that step-3 **may**
+    move geometry (exception to the brightness-only rule).
 - **Open question #15** in `open-questions.md` is the long form; the integrator
   folds this log there on merge.
 - **Next:** user reviews the locked pairs and `A6 · циферблат` on `demo/tiles.html`

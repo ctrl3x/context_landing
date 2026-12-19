@@ -11,8 +11,12 @@ matching the design.
 
 The correction pass has been committed on `main`: the **anchor-landing** work as
 `8564fa9` («якоря: целевая секция встаёт экраном в экран…», 2026-12-19 21:31)
-and, immediately after it, the **card text-alignment** fix (`index.html` +
-`assets/css/styles.css`, 2026-12-19 21:38). `main` is clean at these commits.
+immediately after it the **card text-alignment** fix (`index.html` +
+`assets/css/styles.css`, 2026-12-19 21:38) and the **footer correction**
+(`465f730`, «футер по макету…», 2026-12-19 22:02). The latest work is the
+**«03 → 04» layout-jump fix** (`assets/css/styles.css`, 2026-12-19 ~22:40,
+committed as `34ffc86`): the advantage/step cards no longer change height with the
+active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
 
 ### ⚠️ Two working trees + browser cache (2026-12-19)
 
@@ -276,6 +280,56 @@ and, immediately after it, the **card text-alignment** fix (`index.html` +
     390×844: label/heading/lead unchanged; description top-aligned to the list;
     tile / tab / description columns land within ~4px of the design.
 
+- **Footer brought back to the design (2026-12-19, S1).** User: «футтер не
+  соответствует разметке», scope «всё сразу — прогнать футер по макету».
+  - **Found the real design node.** The footer is **`TV - footer` = `2579:81803`**,
+    living inside **`TV - вопросы` (`2579:68357`)** — *not* one of the 13 children
+    of the desktop frame `2579:4658`, which is why earlier sweeps never reached it.
+    Frame: **1280×350**.
+  - **Socials** were placeholders (opaque white tiles: a made-up plane, the text
+    `VK`, a thin sparkle). Rebuilt from the **exact Figma vectors** exported as SVG
+    (`get_screenshot`): Telegram `2579:87389`, VK monogram ligature `2579:87387`,
+    sparkle `2579:87384` (`Exclude` boolean). They are white shapes whose glyph is a
+    **cut-out**, so the background shows through. Gap 18 → **30px**; the row's right
+    edge is now 1198 = the design's.
+  - **Background rebuilt faithfully.** The bloom is **`Ellipse 269` (`2579:81804`)**:
+    1153×709, centred at 50 % / **110.6 %**, filled with a vertical gradient
+    `#7d818a` → `#ffffff` (**33.17 %**) → `#fd3d01`, fill opacity 50 %, layer blur
+    **64.8px**. Now a real `.footer::before` ellipse (`border-radius: 50%` +
+    `filter: blur()`), replacing the flat radial approximation; the content row got
+    `z-index: 1` so it stays above it.
+  - **Geometry:** the footer's content box is its own **82px** inset, narrower than
+    the page's `--pad-x` (`.footer .wrap { padding-inline: clamp(20px, 6.4vw, 82px) }`);
+    `padding-top` 64 → **~50px**; footer height 322 → **350** (= design).
+  - Tokens tabulated in `design-notes.md` → «Footer measurements».
+  - **Checks** (headless CDP, cache disabled): **0 console errors**, no horizontal
+    overflow at 1280 / 1024 / 768 / 390 / 360; at 1280 — social gap 30px, footer
+    h=350, socials right edge 1198, links `[` ink at x=82; the background column
+    profiles now match `.figma-cache/z-design-footer-real.png` within **1–2 levels**
+    (row/column pixel scans in the session tmp dir).
+  - **Note (no change made):** the reference render carries a ~6-level darker band
+    across the links row; the design's links frame `2579:87391` has **no fill**, so
+    that band is an artifact of the render, not a design element.
+
+### «03 → 04 прыжок по вёрстке» (2026-12-19 ~22:40)
+
+- **Symptom (user):** «03-04 прыжок по верстке» — switching the Advantages/How-it-
+  works tabs made the layout hop.
+- **Cause:** in `#advantages` the list + description block is centred against the
+  200px illustration, and its height changed with the active step — the `04/` copy
+  is the longest, so the whole block (list included) rose **~9px**. The description
+  was also set at `line-height: 1.5` while the design uses **125.4 %**.
+- **Fix** (`assets/css/styles.css`): `line-height: 1.25` on `.card__text` (as the
+  design); on desktop `>1024px` the description is taken out of the block's
+  intrinsic height, so the tab list always sets it (as the illustration does in the
+  design); while pinned below 1024 the stacked card reserves the height of the
+  longest step instead of growing.
+- **Verified** (headless CDP, cache off, 0 console errors): the section runway is
+  now perfectly still in both sections at 900 / 1000 / 1024 / 1025 / 1080 / 1200 /
+  1280 / 1440 / 1512; the design match is unchanged (columns within ~4px, 21–24px
+  line pitch) and the 360–390px stacked layout is untouched. **Committed** as
+  `34ffc86`.
+
 ## Next (suggested)
 
 1. **Review the animations demo** (`demo/animations.html`) and approve a variant
@@ -283,8 +337,9 @@ and, immediately after it, the **card text-alignment** fix (`index.html` +
    `assets/js` behind `prefers-reduced-motion` and extend it to the other tiles
    (`adv-1…4`, `step-1…5`).
 2. Tune the scrollytelling feel on real hardware: the per-step scroll length
-   (`--scrolly-step`, default `80svh`) and the enable thresholds (width ≥ 1000px
-   + both cards fitting the viewport). Consider a visible "01/04" progress hint.
+   (`--scrolly-step`, default `80svh`) and the enable thresholds (width ≥ 900px —
+   it pins in the stacked layout too, 900–1024 — and both cards fitting the
+   viewport). Consider a visible "01/04" progress hint.
 3. Confirm the open questions (FAQ answers Q2–Q5, testimonial-grid adaptation,
    low-contrast label/nav text, form target).
 4. Optional: self-host webfonts; fine-tune spacing against per-section paddings.
@@ -302,5 +357,10 @@ and, immediately after it, the **card text-alignment** fix (`index.html` +
   come back small (hero ≈ 23 KB). Reading the **whole `Desktop` frame is still
   ~11.6 MB** and will trip the 16 MiB bridge limit — keep to individual
   `TV - …` frames and `save_screenshots`.
+- The **footer is `TV - footer` = `2579:81803`**, nested inside
+  **`TV - вопросы` (`2579:68357`)** — it is *not* a child of the desktop frame
+  `2579:4658`, so search there first when it «disappears». Its three social icons
+  and the bloom ellipse are `2579:87389` / `2579:87387` / `2579:87384` and
+  `2579:81804`.
 - `.figma-cache/` holds design/build screenshots during development; it is
   git-ignored.
