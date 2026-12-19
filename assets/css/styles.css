@@ -667,16 +667,20 @@ section { position: relative; overflow: hidden; }
 }
 
 .rail {
+  --rail-duration: 21.3333s; /* one full loop; 64s at 1× → ×1.5, then ×2 again = 3× total */
   display: flex;
   width: max-content;
-  animation: rail-scroll 64s linear infinite;
+  animation: rail-scroll var(--rail-duration) linear infinite;
 }
-/* top row drifts to the right, bottom row to the left (opposite directions) */
-.rail--a { animation-direction: reverse; animation-delay: -18s; margin-left: 60px; }
-.rail--b { animation-delay: -28s; }
-/* pause on hover / focus so cards can be read */
-.who__rails:hover .rail,
-.who__rails:focus-within .rail { animation-play-state: paused; }
+/* top row drifts to the right, bottom row to the left (opposite directions).
+   The initial phase is kept as a fraction of the loop (−18/64 and −28/64), so
+   the two rows keep their stagger when the duration changes. */
+.rail--a { animation-direction: reverse; animation-delay: calc(var(--rail-duration) * -0.28125); margin-left: 60px; }
+.rail--b { animation-delay: calc(var(--rail-duration) * -0.4375); }
+/* pause on hover / focus so cards can be read — only the row you point at,
+   the other one keeps moving */
+.rail:hover,
+.rail:focus-within { animation-play-state: paused; }
 
 @keyframes rail-scroll {
   from { transform: translateX(0); }

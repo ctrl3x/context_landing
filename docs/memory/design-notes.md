@@ -96,7 +96,11 @@ before extraction, so it is not part of the current screens).
    6 testimonial cards (avatar, name, «отзыв», 5-dot rating, quote). The design
    places the cards in **two staggered rows** (row 1 at x=60, row 2 at x=0, cards
    **452px** wide with a 20px gap) that **bleed off the right edge** — implemented
-   as a two-track **marquee** that slides left.
+   as a two-track **marquee** that slides left — row 1 drifts right, row 2 left,
+   one loop = **21.3333s** (`--rail-duration`: 64s at 1× → 42.6667s at 1.5× →
+   21.3333s after a further 2×, i.e. **3× the original**; phases −0.28125 / −0.4375
+   of the loop); **the row under the pointer pauses**, the other keeps running (was:
+   the whole block paused).
 5. **Как работает сервис** (`TV - how work service 1…5`) — 5-step interactive
    (01 ввод · 02 поиск · 03 данные · 04 скоринг · 05 вывод), each with
    illustration + description. Scrollytelling: the step follows the scroll
