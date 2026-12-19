@@ -37,10 +37,6 @@
 
 html {
   scroll-behavior: smooth;
-  /* keep every #anchor target (sections *and* the contact card) clear of the
-     fixed nav — `scroll-padding` applies to any target, `scroll-margin` only
-     to the ones it is written on */
-  scroll-padding-top: var(--anchor-offset);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -122,6 +118,12 @@ ul { list-style: none; padding: 0; }
 }
 
 section { position: relative; overflow: hidden; }
+
+/* Every #anchor target — sections *and* non-section ones such as the contact
+   card (`<aside id="contacts">`) — stops below the fixed nav. The margin lives
+   on the target, so it applies whichever element ends up scrolling (html or
+   body), unlike `scroll-padding` on the scroller. */
+[id] { scroll-margin-top: var(--anchor-offset); }
 
 .section--dark,
 .section--light,

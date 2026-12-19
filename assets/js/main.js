@@ -113,7 +113,14 @@
       activate: activate,
       jump: null,
       select: function (index) {
-        if (ctrl.jump && ctrl.jump(index)) return;
+        if (ctrl.jump) {
+          /* Show the target step at once — jumping 01/ → 04/ must not flash
+             02/ and 03/ on the way — then move the page onto it (jump mutes the
+             scroll-driven switching so the intermediate steps stay hidden). */
+          activate(index);
+          ctrl.jump(index);
+          return;
+        }
         activate(index);
       }
     };
@@ -175,12 +182,17 @@
       return function (index) {
         var r = p.section.getBoundingClientRect();
         var runway = Math.max(1, r.height - window.innerHeight);
-        window.scrollTo({ top: window.scrollY + r.top + ((index + 0.5) / p.steps) * runway, behavior: "smooth" });
+        var dest = window.scrollY + r.top + ((index + 0.5) / p.steps) * runway;
+        /* slide to the step with switching muted (see `mute`) so render() does
+           not flash the highlight through the steps in between */
+        mute();
+        glideTo(dest);
         return true;
       };
     };
 
     var render = function () {
+      if (muted) return; /* a programmatic smooth scroll is in flight */
       for (var i = 0; i < panels.length; i++) {
         var p = panels[i];
         if (!p.on) continue;
@@ -190,6 +202,129 @@
         p.ctrl.activate(Math.min(p.steps - 1, Math.floor(progress * p.steps)));
       }
     };
+
+    /* ---- Programmatic-scroll guard ----
+       An in-page jump (menu link, CTA, footer link, step click) is driven by our
+       own tween (see `glideTo`). While it runs, scroll-driven step switching is
+       frozen — otherwise the runways the page flies past would "play" every step
+       — and the settled position is applied when the tween lands. The guard is
+       released by the tween itself when it arrives, or immediately if the user
+       takes over with a real wheel / touch gesture.
+
+       Note there is deliberately NO `scrollend` listener: the tween moves the
+       page with one instant `scrollTo` per frame, and the browser treats each of
+       those as a completed scroll and fires `scrollend` — so that listener would
+       drop the guard on the very first frame. Completion is owned by the tween's
+       rAF loop instead (which the browser also pauses in a background tab, so a
+       merely throttled tab can never finish the guard early). */
+    var muted = false;
+    var maxScroll = function () {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    };
+    var unmute = function () {
+      if (!muted) return;
+      muted = false;
+      glideToken++; /* abort a tween still in flight */
+      document.documentElement.style.scrollBehavior = ""; /* back to the CSS value */
+      render();
+    };
+    var mute = function () {
+      muted = true;
+    };
+    /* a real scroll gesture means the user took over — resume at once */
+    ["wheel", "touchstart"].forEach(function (type) {
+      window.addEventListener(type, unmute, { passive: true });
+    });
+
+    /* ---- Fast in-page glide ----
+       Chrome's own smooth scroll runs for up to ~1.6 s on a full-page hop, and a
+       pinned panel does not move while it runs, so the screen just looks frozen.
+       Drive in-page hops with a shorter, distance-bounded tween instead. The
+       duration is the knob: 0.35 s per 1000 px, bounded to 260–650 ms (and
+       skipped entirely under reduced motion). */
+    var glideToken = 0; /* bumped to abort a running glide */
+    var easeInOut = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var glideTo = function (dest, href) {
+      var token = ++glideToken;
+      var start = window.scrollY;
+      var delta = Math.min(Math.max(dest, 0), maxScroll()) - start;
+      var root = document.documentElement;
+      var finish = function () {
+        unmute(); /* clears the inline scroll-behavior override and renders */
+        /* keep the URL in step with the jump, like a plain anchor would. Use
+           pushState, not `location.hash =`: assigning the hash would make the
+           browser scroll to the target *again* (with the now-restored smooth
+           behaviour), fighting the tween we just finished. */
+        if (href && location.hash !== href) history.pushState(null, "", href);
+      };
+      var frame = function (now) {
+        if (token !== glideToken) return; /* superseded by a newer glide / gesture */
+        var p = Math.min(1, (now - t0) / duration);
+        window.scrollTo(0, start + delta * easeInOut(p));
+        if (p < 1) requestAnimationFrame(frame);
+        else finish();
+      };
+      if (motionQuery.matches || Math.abs(delta) < 2) {
+        if (Math.abs(delta) > 0) {
+          root.style.scrollBehavior = "auto";
+          window.scrollTo(0, start + delta);
+        }
+        finish();
+        return;
+      }
+      var duration = Math.min(650, Math.max(260, Math.abs(delta) * 0.35));
+      var t0 = performance.now();
+      root.style.scrollBehavior = "auto"; /* the tween must not re-trigger smooth */
+      requestAnimationFrame(frame);
+    };
+    /* The distance the stylesheet keeps above an #anchor target. Read from the
+       token so it stays in sync whichever property implements it
+       (`scroll-margin-top` on the target, `scroll-padding-top` on the
+       scroller). */
+    var anchorOffset = function () {
+      var cs = getComputedStyle(document.documentElement);
+      var v = parseFloat(cs.getPropertyValue("--anchor-offset"));
+      if (isNaN(v)) v = parseFloat(cs.scrollPaddingTop);
+      return isNaN(v) ? 0 : v;
+    };
+
+    /* Which pinned section an in-page link points at, if any. */
+    var pinnedFor = function (href) {
+      for (var i = 0; i < panels.length; i++) {
+        if (panels[i].on && "#" + panels[i].section.id === href) return panels[i];
+      }
+      return null;
+    };
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      var href = link && link.getAttribute("href");
+      var target = href && href !== "#" ? document.querySelector(href) : null;
+      if (!target) return;
+      var p = pinnedFor(href);
+      if (p) {
+        var r = p.section.getBoundingClientRect();
+        /* Anchors stop `anchorOffset` above the target, so "already arrived" is
+           not r.top === 0 but r.top ≈ that offset. The whole pinned screen is
+           "open" while the viewport sits inside the runway: r.top at or above
+           the anchor line and the section still reaching past the bottom of the
+           screen. Then clicking its own menu item does nothing at all — not even
+           reset it to the first step. Above the runway (r.top larger) or past
+           it (r.bottom above the fold) the click still goes to the start. */
+        var pad = anchorOffset();
+        if (r.top <= pad + 1 && r.bottom >= window.innerHeight - 2) {
+          e.preventDefault();
+          return;
+        }
+        /* Otherwise (coming from above or below) fall through to the normal
+           anchor scroll, which lands on the runway start = step 01. */
+      }
+      /* Own the jump: work out the landing spot the stylesheet defines, freeze
+         the scroll-driven switching (mute) and glide there quickly. */
+      e.preventDefault();
+      var dest = target.getBoundingClientRect().top + window.scrollY - anchorOffset();
+      mute();
+      glideTo(dest, href);
+    });
 
     var sync = function () {
       /* one decision for both sections so they never behave differently */
