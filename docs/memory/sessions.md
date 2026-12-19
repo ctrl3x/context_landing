@@ -14,7 +14,6 @@ session that has not been told it is the integrator is an **agent**.
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
 | S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
-| S5 | agent | `agent/dots-background` | `…/T/opencode/wt-context5-dots` | 5175 | `assets/css/styles.css` | 23:00 | active |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -28,6 +27,7 @@ session that has not been told it is the integrator is an **agent**.
 | `fork/visual-fixes` @ `8cf4e0d` | `…/T/opencode/wt-context5` | 5189 | stale snapshot (19:01), already merged into `main`. **Worktree removed and branch deleted 2026-12-19** — port 5189 free again. |
 | `agent/typewriter-hero` @ `5a1e53e` | `…/T/opencode/wt-context5-typewriter` | 5175 | hero-слоган: печать с кареткой. **Мерж в `main` — `fa1b360`** (2026-12-19), см. `state.md` → «Hero-слоган: печать с кареткой». Ветка влита и удалена, worktree снят — порт **5175** свободен. |
 | `agent/hero-cta` @ `1983ef7` | `…/T/opencode/wt-context5-hero-cta` | 5176 | CTA «Проверить утверждение» по макету (узел `2579:169643`): белый диск с вырезанной стрелкой, обводка `#fff`, 18px. **Мерж в `main` — `d93ba29`** (2026-12-19), см. `state.md` → «Hero CTA по макету». Ветка влита и удалена, worktree снят — порт **5176** свободен. |
+| `agent/dots-background` @ `c1bc000` | `…/T/opencode/wt-context5-dots` | 5175 | фоновая сетка точек: восстановлена как одна тайловая `radial-gradient` (шаг 14px, white 16 %/black 6 %) на hero / О нас / Преимущества / Как работает / Вопросы / футер — см. `state.md` → «Фоновая сетка точек вернулась». **Мерж в `main` — `edf8ed9`** (2026-12-19). Ветка влита и удалена, worktree снят — порт **5175** свободен. |
 
 Ports **54621** (`context_landing4`) and **8760** (`synth2`) belong to other
 projects — not this repo.
@@ -487,8 +487,9 @@ Scope: `assets/css/styles.css` only (`index.html` / `main.js` untouched).
   is unreachable without overflowing the bridge). If exact numbers matter, the pitch
   (`14px`) and opacities are the two knobs — both are single tokens now. The footer's
   dot layer also changes its column profile vs the no-dot design render on purpose.
-- **Not committed** — left for the integrator on the user's go-ahead.
-- **Превью:** http://localhost:5175
+- **Закоммичено/влито** по команде пользователя («го в main») — мерж-коммит
+  `edf8ed9` (2026-12-19 ~23:1x); worktree `wt-context5-dots` снят, ветка
+  `agent/dots-background` удалена, порт **5175** освобождён.
 
 _(This log is S5's own; the integrator moves relevant bits into `state.md` on merge.)_
 
