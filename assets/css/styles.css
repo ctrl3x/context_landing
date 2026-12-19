@@ -522,6 +522,16 @@ section { position: relative; overflow: hidden; }
 }
 .btn--outline .btn__icon { width: 28px; height: 28px; background: #fff; color: #111; }
 
+/* Hero CTA — design node 2579:169643: 18px label, 18px right inset, white
+   hairline, and a white disc whose arrow is a cut-out (the page shows through),
+   not a drawn glyph. */
+.btn--pill {
+  padding: 0 17px 0 3px;
+  font-size: clamp(14px, 1.40625vw, 18px);
+  border-color: #fff;
+}
+.btn--pill .btn__icon { background: transparent; }
+
 .hero__cta { align-self: center; }
 
 /* ---------- About (full-height screen) ---------- */

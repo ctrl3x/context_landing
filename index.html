@@ -57,7 +57,15 @@
 
         <a class="btn btn--pill hero__cta" href="#advantages">
           <span class="btn__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            <svg viewBox="0 0 38 38" width="38" height="38">
+              <defs>
+                <mask id="cta-arrow" maskUnits="userSpaceOnUse" x="0" y="0" width="38" height="38">
+                  <rect width="38" height="38" fill="#fff" />
+                  <path d="M9 19h19M21.5 12.5 28 19l-6.5 6.5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </mask>
+              </defs>
+              <circle cx="19" cy="19" r="19" fill="#fff" mask="url(#cta-arrow)" />
+            </svg>
           </span>
           Проверить утверждение
         </a>

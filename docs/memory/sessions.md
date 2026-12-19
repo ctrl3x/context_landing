@@ -14,6 +14,7 @@ session that has not been told it is the integrator is an **agent**.
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
 | S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
+| S4 | agent | `agent/hero-cta` | `…/T/opencode/wt-context5-hero-cta` | 5176 | hero CTA «Проверить утверждение» only (`.btn--pill` + hero `.btn__icon` SVG) in `index.html`, `assets/css/styles.css` | 23:10 | ready → S1 merges |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -358,3 +359,52 @@ _(This log is S2's own; the integrator moves relevant bits into `state.md` on me
 - **Ports/registry:** port 5175 stays while the branch is unmerged.
 
 _(This log is S3's own; the integrator moves relevant bits into `state.md` on merge.)_
+
+### S4 — hero CTA «Проверить утверждение»
+
+**Branch:** `agent/hero-cta` · **Worktree:** `…/T/opencode/wt-context5-hero-cta` · **Port:** 5176
+
+Scope: the hero CTA only. Contact submit (`.btn--outline`) untouched.
+
+- **Task (user):** «"Проверить утверждение" — не соответствует макету».
+- **Эталон:** десктопный узел **`2579:169643`** («ЦА» внутри `TV - ГЭ` =
+  `2579:158166`), **299×46**, центр 640; пиксельный кроп `d-hero.png` совпал с
+  `get_node`.
+- **Расхождения (было → стало):**
+  - **Иконка.** Серая плашка `#d9d9d9` 38px с **нарисованной** тёмной стрелкой
+    (`#1a1a1a`, 14px, stroke 1.8) → **белый диск `#ffffff`** со **вырезанной**
+    стрелкой: в Figma это boolean `Exclude` (диск минус «Arrow 22»), т.е. сквозь
+    стрелку виден фон секции. Реализовано inline-SVG 38×38 — белый `<circle>` +
+    `<mask>` с чёрной стрелкой (шейка `M9 19h19`, «галочка» `21.5 12.5 → 28 19 →
+    21.5 25.5`, stroke 2, round caps).
+  - **Обводка.** `rgba(255,255,255,.55)` → **`#fff`** (в макете `stroke:#ffffff`,
+    opacity 100 %, выравнивание inside).
+  - **Кегль.** Базовый `.btn` `clamp(14px,1.3vw,18px)` давал на дизайн-ширине 1280
+    **16.64px** → `.btn--pill` `clamp(14px, 1.40625vw, 18px)` = **18px @1280**,
+    **14px @≤996** (телефонный кадр тоже 14px).
+  - **Отступы.** Правый 24→**17px**, левый 4→**3px** (в макете padding 4 / 18 от
+    внешнего края, а обводка в Figma `inside` — в CSS border-box вычитаем 1px, тогда
+    иконка встаёт ровно в 4px, как в макете).
+  - Итог: ширина **298.8px** против макета **299** (Δ 0.2px).
+- **Правки:** `index.html` (hero-SVG иконки), `assets/css/styles.css` (новый
+  `.btn--pill` + прозрачная подложка `.btn--pill .btn__icon`). Спорные иконка/
+  обводка — общие для `.btn__icon`/`.btn`, так что варианты заданы только для
+  `.btn--pill`, чтобы не задеть «Отправить».
+- **Проверка** (headless CDP, кэш off, **0 ошибок консоли**) на **360 / 390 / 414 /
+  768 / 1024 / 1100 / 1240 / 1280 / 1440 / 1512**: CTA всегда высотой **46px**, кегль
+  **14→18px**, горизонтального переполнения нет; на 1280 обводка `#fff`, диск `#fff`,
+  а стрелка = пиксели фона секции (значит дырка, а не заливка); «Отправить»
+  (`137×38`, кегль 14, белая иконка) не изменилась.
+- **Handoff (user: «отдай mr в main интегратору»).** Ветка **`agent/hero-cta`** от
+  `main` `818653a`, **один коммит**. Пересекается с `agent/typewriter-hero` (S3) и
+  `agent/anim-demo` (S2) только по файлам `index.html`/`styles.css`, но **разные
+  участки** (CTA vs слоган-печатник) → обычный merge должен пройти чисто.
+  `main` на момент передачи снова **чистый** по коду (CTA-правки сняты с `main`), так
+  что merge можно запускать сразу.
+- **Tokens для `design-notes.md` (свернуть интегратору):** Hero CTA — 299×46, radius
+  200, gap 12, padding 4/18/4/4, обводка 1px `#ffffff` (inside), ярлык IBM Plex Mono
+  400 **18px**, иконка — **38px белый диск `#ffffff`, стрелка вырезана** (шейка 20px,
+  stroke 2, «галочка» ±6.5px). Десктоп `TV - ГЭ` — авторитетен; телефонный кадр
+  (`m-0.png`) всё ещё показывает старый вариант: серый диск `#d9d9d9` и обводку
+  ~0.55.
+
