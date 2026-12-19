@@ -5,17 +5,20 @@ Single source of truth for **who is working where**. Rules:
 
 Read this before you start; **update it when you start and when you stop.**
 
+**Integrator:** the session working in the `main` checkout (currently S1). Any
+session that has not been told it is the integrator is an **agent**.
+
 ## Active
 
 | Session | Role | Branch | Worktree | Port | Owns | Since | Status |
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory | 20:33 | active |
-| S2 | agent | ⚠️ uncommitted on `main` → `agent/anim-demo` | `…/html/context_landing5` | 5177 | `demo/`, animations | 19:00 | active |
+| S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
 
-> S2 is currently editing the **main tree** (uncommitted `docs/memory/*` + `demo/*`).
-> Under ADR 0004 it should move to its own branch and worktree; listed here so the
-> move is visible. Confirm the session names/ports — this table was filled from
-> what was observable at 20:33 on 2026-12-19.
+> S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
+> (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
+> `state.md` / `open-questions.md` are still **uncommitted on `main`** — left for
+> the integrator to fold. Confirm the session names/ports.
 
 ## Retired / other
 
@@ -59,5 +62,30 @@ Each session appends to **its own** subsection; never edit another session's.
 
 ### S2 — animations
 
-- _(nothing yet — the current story is in `open-questions.md` #15; the integrator
-  will move it here on merge)_
+**Branch:** `agent/anim-demo` · **Worktree:** `…/T/opencode/wt-context5-anim-demo` · **Port:** 5174
+
+Scope: the dot-matrix **animations demo** (`demo/animations.html` + `demo/score-dots.js`).
+Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
+
+- **What it is.** A standalone playground to review/approve animations for the
+  scoring tile **`adv-3`** before touching the page. Reconstructs the tile as an
+  SVG dot-matrix from Figma (`2579:145821`, **416 dots**). Phases **intro A1–A4**,
+  **idle B1–B5**; **outro C1–C4 are currently hidden** (user: «припрятано»).
+- **User decisions so far.**
+  - **Brightness only** — no animation may move geometry (no per-dot scale, no
+    whole-tile scale/translate). Dots stay fixed; only opacity changes (+ the
+    counter digits).
+  - **Intro A1 approved** and now uses **B5's mechanic**: counter + arc fill
+    **proportionally** to the value, same soft front. **Ceiling is 650** (`0 → 650`,
+    650 = the whole arc) — done and verified on this branch (2026-12-19).
+  - **Idle B** to be chosen later (default stays B5 «шкала 0 ⇄ 600»).
+  - Gauge order starts at the arc's **bottom-left corner** (`orderAlongArc`).
+- **Checks (headless Chrome, CDP, cache disabled):** no console errors; all phase
+  variants run; `dotMoved = 0` everywhere (freeze probe); **A1 now counts 0 → 650,
+  fills proportionally and settles at the full arc (62/62)**; QA harness 19/19.
+- **Open question #15** in `open-questions.md` is the long form; the integrator
+  folds this log there on merge.
+- **Next:** confirm 650 reads well on the demo; then per-code approval of the
+  idle; roll-out to `main.js` (with `prefers-reduced-motion`) only after approval.
+
+_(This log is S2's own; the integrator moves relevant bits into `state.md` on merge.)_

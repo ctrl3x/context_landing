@@ -34,14 +34,32 @@ full rationale is in
 the live assignment table is
 [`docs/memory/sessions.md`](./docs/memory/sessions.md). The short version:
 
+**Starting a new session** — if you were not told otherwise you are an **agent**
+(not the integrator). Before you touch any file:
+
+1. Read [`docs/memory/sessions.md`](./docs/memory/sessions.md): it lists the
+   current **integrator**, every active branch/worktree/port, and which files are
+   already claimed.
+2. Create your own worktree + branch off `main`:
+   `git worktree add ../wt-<name> -b agent/<name>-<topic> main`, or the
+   `opencode worktree_create` tool; work from that directory.
+3. Take the first free port from `5173` up, serve the tree there, and **add your
+   row** to `sessions.md`.
+4. Do the work; keep your running notes in **your own** log section of
+   `sessions.md`.
+5. Finish by telling the user the branch is ready — **do not merge**, the
+   integrator does that.
+
+You should not need the user to re-explain these rules; ask only for the **task**.
+
 **One of each per session** — one **worktree** (never share a working
 directory), one **branch**, one **preview port**.
 
-**Roles** — exactly one **integrator** session owns `main`: it creates
-worktrees/branches, verifies what comes back, merges into `main`, retires
-worktrees, and is the only writer of the shared memory files. Every other
-session is an **agent**: it works on its own branch and never commits to `main`
-or merges its own work.
+**Roles** — exactly one **integrator** session owns `main` (named in
+`sessions.md`): it creates worktrees/branches, verifies what comes back, merges
+into `main`, retires worktrees, and is the only writer of the shared memory
+files. Every other session is an **agent**: it works on its own branch and never
+commits to `main` or merges its own work.
 
 **Branches** — agents branch off `main` as `agent/<name>-<topic>` (short and
 specific, e.g. `agent/anim-nav-offset`).
