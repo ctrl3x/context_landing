@@ -9,9 +9,10 @@ against the design** — all sections of the Figma file «СП_» render correct
 desktop (1280) and mobile (414), with the brand, labels, ratings and wordmark
 matching the design.
 
-Nothing has been committed for this correction pass — the first commit
-(`2e581e6`) is in place; the new work is uncommitted. **Awaiting the user's
-go-ahead to commit.**
+The correction pass has been committed on `main`: the **anchor-landing** work as
+`8564fa9` («якоря: целевая секция встаёт экраном в экран…», 2026-12-19 21:31)
+and, immediately after it, the **card text-alignment** fix (`index.html` +
+`assets/css/styles.css`, 2026-12-19 21:38). `main` is clean at these commits.
 
 ### ⚠️ Two working trees + browser cache (2026-12-19)
 
@@ -256,6 +257,25 @@ go-ahead to commit.**
     hash in a loaded page) is exact. Candidate fix: re-apply the fragment landing
     after `sync()` / `window.load` when `location.hash` matches an element.
 
+- **Card text alignment fixed (2026-12-19, S1).** User: «в «Преимуществах» и
+  «Как работает» текст отличается по выравниванию от макета»; confirmed goal
+  «всё, как в макете». Measured both cards against `.figma-cache/d-adv1.png` /
+  `d-how.png` at 1280 and fixed three things (`index.html` + `styles.css`):
+  - The description starts flush with the **top** of the first tab (it was
+    vertically centred). «Преимущества» wraps the list + text in a
+    `.card__body` sub-grid (`align-items: start`); «Как работает» sets
+    `align-items: start` on the card directly.
+  - The «Преимущества» list is no longer jammed against the illustration: the
+    column gap is the design's **96px** at 1280 (`clamp(24px, 7.5vw, 96px)`);
+    the tab label now lands at x≈456 vs the design's 452.
+  - Spacing matches the design: advantage tabs 44px apart (10px list gap),
+    steps 34px apart (no gap); `.tab` numeral/label gap 20px, line-height 1.32.
+  - Below 1024px `.card__body { display: contents }` drops the wrapper so the
+    list + description stack under the illustration as before.
+  - Verified headless (CDP, cache off, 0 console errors) at 1280×720 and
+    390×844: label/heading/lead unchanged; description top-aligned to the list;
+    tile / tab / description columns land within ~4px of the design.
+
 ## Next (suggested)
 
 1. **Review the animations demo** (`demo/animations.html`) and approve a variant
@@ -273,6 +293,10 @@ go-ahead to commit.**
 ## Notes / constraints
 
 - **Do not commit** until the user explicitly says so.
+- **Every session names the preview port** when it finishes a task (user request,
+  2026-12-19) — mandatory for agents *and* the integrator. Read the port from
+  `sessions.md`, not memory; close with one line, e.g. «Превью:
+  http://localhost:5173». See AGENTS.md → «Port reminder (mandatory)».
 - No build step; opens as a static file.
 - The Figma **decorative dots are now hidden**, so per-section `get_node` reads
   come back small (hero ≈ 23 KB). Reading the **whole `Desktop` frame is still

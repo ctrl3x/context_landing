@@ -549,8 +549,31 @@ section { position: relative; overflow: hidden; }
   box-shadow: var(--shadow);
 }
 
-.card--adv { grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 334px); }
-.card--how { grid-template-columns: minmax(0, 1fr) 256px minmax(240px, 334px); }
+/* Advantages: illustration + a body holding the tab list and its description.
+   In the design the description's first line sits flush with the top of the
+   first tab (it is not centred on the card), so list + text live in one
+   sub-grid that is itself centred against the 200px illustration. Column gap
+   is 96px at 1280 — the design's inset between the illustration and the list. */
+.card--adv {
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: clamp(24px, 7.5vw, 96px);
+}
+.card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 334px);
+  column-gap: clamp(24px, 7.5vw, 96px);
+  align-items: start;
+}
+
+/* How it works: steps · illustration · description. The step list and the
+   description both start at the card's inner top edge; the 256px illustration
+   is the tallest cell and therefore defines the row. A 78px gap at 1280 puts
+   the illustration at x=512, exactly where the design has it. */
+.card--how {
+  grid-template-columns: minmax(0, 1fr) 256px minmax(240px, 334px);
+  column-gap: clamp(20px, 6.1vw, 78px);
+  align-items: start;
+}
 
 .card__img {
   width: 100%;
@@ -559,7 +582,10 @@ section { position: relative; overflow: hidden; }
 }
 .card__media--how .card__img { max-width: 256px; }
 
-.card__list { display: flex; flex-direction: column; gap: 12px; }
+.card__list { display: flex; flex-direction: column; gap: 0; }
+/* the design spaces the four advantage tabs 44px apart (the twenty-pixel tab
+   box is 33px, so +10px); the five steps sit 34px apart, i.e. no extra gap */
+.card--adv .card__list { gap: 10px; }
 
 .card__text {
   font-family: var(--sans);
@@ -573,7 +599,7 @@ section { position: relative; overflow: hidden; }
 .tab {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 20px;
   width: 100%;
   padding: 4px 0;
   border: 0;
@@ -582,6 +608,7 @@ section { position: relative; overflow: hidden; }
   cursor: pointer;
   font-family: var(--mono);
   font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.32;
   text-transform: uppercase;
   letter-spacing: 0.01em;
   color: var(--grey);
@@ -936,6 +963,9 @@ section { position: relative; overflow: hidden; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
+  /* drop the wrapper so list + description fall back to plain card items
+     (they stack under the illustration, as before) */
+  .card__body { display: contents; }
   .card--adv { grid-template-columns: 180px minmax(0, 1fr); }
   .card--adv .card__text { grid-column: 1 / -1; }
   .card--how { grid-template-columns: minmax(0, 1fr) 220px; }

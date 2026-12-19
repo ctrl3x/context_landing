@@ -41,7 +41,9 @@ projects — not this repo.
    ```
 3. **Register:** add a row to the **Active** table above.
 4. **Finish:** move your row to **Retired**, tell the integrator — it folds your
-   log into `state.md` and merges the branch.
+   log into `state.md` and merges the branch. **Always end by naming the preview
+   port** from your row (e.g. «Превью: http://localhost:5173») — mandatory for
+   every session, so the user always knows where to look.
 
 ## Claiming files
 
@@ -91,8 +93,9 @@ Each session appends to **its own** subsection; never edit another session's.
     footer `#how` from the page bottom lands flush at 0 on `01/05`; a repeat click
     inside the runway is a no-op; a step click still jumps to `04/`.
     Screenshots of all four landings in the session tmp dir.
-  - **Committed** on the user's go-ahead («коммить и погнали в мастер»):
-    «якоря: секция встаёт экраном в экран…» — `main` is clean at that commit.
+  - **Committed** on the user's go-ahead («коммить и погнали в мастер») as
+    `8564fa9` — anchor work only. (A first attempt accidentally swept in the
+    card CSS; amended so `main` stayed consistent — see the card entry below.)
     S2's `demo/` (untracked in its own worktree) is **not** part of it.
   - Found while testing (pre-existing, reproduced on HEAD, left for a separate
     fix): a **cold** load of a URL that already has a `#fragment` lands wrong —
@@ -100,6 +103,23 @@ Each session appends to **its own** subsection; never edit another session's.
 - **Still open from the previous session:** S2's earlier edits to `state.md` /
   `open-questions.md` (animation log, question #15) were already in `state.md` and
   are left in place; S2 keeps working in its own worktree (`demo/` only).
+- **Card text alignment, 2026-12-19 ~21:30.** User: «в «Преимуществах» и «Как
+  работает» текст отличается по выравниванию от макета» → «всё, как в макете».
+  Measured both cards against `.figma-cache/d-adv1.png` / `d-how.png` (1280).
+  - Description now top-aligns with the first list item (was vertically centred);
+    «Преимущества» uses a new `.card__body` sub-grid, «Как работает» just
+    `align-items: start`.
+  - «Преимущества» column gap → 96px at 1280 (`clamp(24px, 7.5vw, 96px)`) so the
+    `01/–04/` list sits where the design has it (label x≈456 vs design 452).
+  - List pitch: advantage tabs 44px (10px gap), steps 34px (no gap); `.tab`
+    gap 20px, line-height 1.32.
+  - `@media (max-width:1024px) .card__body { display: contents }` restores the
+    stacked mobile layout.
+  - **Files:** `index.html`, `assets/css/styles.css` (both mine). **Checks:** CDP
+    headless, cache off, 0 console errors, 1280×720 + 390×844; columns within
+    ~4px of the design.
+  - **Committed** on the user's go-ahead («да, закоммитить») — the commit right
+    after the anchor one (`8564fa9`).
 
 ### S2 — animations
 
