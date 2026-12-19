@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>rollout check — SVG vs PNG</title>
+<style>
+  body { margin:0; background:#111; color:#eee; font:13px/1.4 monospace; }
+  .grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:18px; padding:18px; }
+  .cell { background:#1b1b1b; border:1px solid #333; border-radius:10px; padding:10px; }
+  .cell h3 { margin:0 0 8px; font-size:12px; font-weight:600; color:#9ad; }
+  .stage { position:relative; width:256px; height:256px; }
+  .stage.adv { width:200px; height:200px; }
+  .stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  .stage svg { position:absolute; inset:0; width:100%; height:100%; }
+  .diff { mix-blend-mode:difference; }
+  .lbl { font-size:11px; color:#888; margin-top:6px; }
+</style>
+</head>
+<body>
+  <div class="grid" id="grid"></div>
+  <script src="../assets/js/tiles-data.js"></script>
+  <script src="../assets/js/tile-anim.js"></script>
+  <script>
+    var TILES = ["adv-1","adv-2","adv-4","step-1","step-2","step-4","step-5"];
+    var grid = document.getElementById("grid");
+    TILES.forEach(function (name) {
+      var adv = name.indexOf("adv") === 0;
+      var cell = document.createElement("div"); cell.className = "cell";
+      var h = document.createElement("h3"); h.textContent = name; cell.appendChild(h);
+      var stage = document.createElement("div"); stage.className = "stage" + (adv ? " adv" : "");
+      var host = document.createElement("div"); host.className = "host";
+      var img = document.createElement("img"); img.src = "../assets/img/" + name + ".png";
+      host.appendChild(img); stage.appendChild(host);
+      cell.appendChild(stage);
+      var note = document.createElement("div"); note.className = "lbl"; note.textContent = "—"; note.dataset.note = name;
+      cell.appendChild(note);
+      grid.appendChild(cell);
+      // build the SVG via the production engine in a hidden clone
+      var ok = window.ContextTiles && window.ContextTiles.show(img, name, name);
+      if (!ok) { note.textContent = "no engine"; return; }
+      // freeze at the design frame (no intro / no idle)
+      host.querySelector("svg").getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+      host.querySelectorAll("circle").forEach(function (c) { c.style.opacity = ""; });
+      var svg = host.querySelector("svg");
+      // serialise for the canvas diff and place a real PNG copy under it
+      var pngImg = document.createElement("img"); pngImg.src = img.src; pngImg.className = "diff";
+      stage.appendChild(pngImg);
+      window.__check = window.__check || [];
+      window.__check.push({ name: name, svg: svg.cloneNode(true), png: "../assets/img/" + name + ".png", note: note });
+    });
+  </script>
+</body>
+</html>

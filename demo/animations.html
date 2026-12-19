@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Демо анимаций · плитка «скоринг» — КОНТЕКСТ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arsenal:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      --orange:#fc6030;
+      --grey:#7d818a;
+      --ink:#111111;
+      --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans:"Arsenal", Georgia, "Times New Roman", serif;
+      --bracket:"Roboto Mono", ui-monospace, monospace;
+      --panel:#141519;
+      --line:#25272c;
+      --line-2:#33363c;
+      --txt:#e9e9ea;
+      --dim:#9aa0a8;
+      --dim-2:#63676e;
+    }
+    *,*::before,*::after{box-sizing:border-box;}
+    html,body{margin:0;}
+    body{
+      background:radial-gradient(1200px 600px at 80% -10%, #1a1c22 0%, #0e0f11 55%) #0e0f11;
+      color:var(--txt);
+      font-family:var(--mono);
+      font-size:15px;
+      line-height:1.55;
+      padding:34px clamp(16px,4vw,56px) 96px;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+    h1,h2{margin:0;}
+    code{font-family:var(--bracket);}
+
+    .top{max-width:1180px;margin:0 auto 26px;}
+    .tag{
+      display:inline-block;margin:0 0 14px;padding:4px 11px;
+      border:1px solid var(--line-2);border-radius:999px;
+      font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+    }
+    .top h1{font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:-.01em;line-height:1.15;}
+    .top__sub{margin:12px 0 0;max-width:860px;color:#b7bcc4;font-size:14px;}
+    .top__sub b{color:#fff;font-weight:600;}
+    .top__sub code{color:#ffb69e;background:#1c1d22;padding:1px 6px;border-radius:6px;}
+
+    main{max-width:1180px;margin:0 auto;display:grid;gap:26px;}
+
+    /* ---------------- Stage: landing-context card ---------------- */
+    .card{
+      display:grid;
+      grid-template-columns:200px minmax(0,1fr) minmax(220px,320px);
+      align-items:center;
+      gap:clamp(20px,3vw,48px);
+      padding:clamp(22px,3vw,44px);
+      background:#fff;color:var(--ink);
+      border-radius:30px;
+      box-shadow:0 22px 50px rgba(0,0,0,.45);
+    }
+    .tilebox{display:flex;flex-direction:column;align-items:flex-start;}
+    .tilewrap{position:relative;width:200px;max-width:100%;}
+    .tile{position:relative;}
+    .tile.is-hidden{display:none;}
+    .tile svg{display:block;width:100%;height:auto;border-radius:30px;overflow:hidden;}
+    .png-overlay{
+      position:absolute;inset:0;width:100%;height:100%;
+      border-radius:30px;pointer-events:none;opacity:.55;
+    }
+    .png-overlay[hidden]{display:none;}
+    .tilebox__cap{margin:12px 0 0;font-size:11.5px;color:#8a8f97;letter-spacing:.02em;text-transform:uppercase;}
+    .status{margin:7px 0 0;font-size:12px;color:var(--orange);letter-spacing:.02em;min-height:1.2em;}
+
+    .card__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+    .tab{display:flex;align-items:baseline;gap:12px;font-family:var(--mono);font-size:clamp(15px,1.4vw,19px);text-transform:uppercase;letter-spacing:.01em;color:var(--grey);}
+    .tab__num{font-family:var(--bracket);color:var(--grey);}
+    .tab.is-active{color:var(--ink);}
+    .tab.is-active .tab__num{color:var(--orange);}
+    .card__text{font-family:var(--sans);font-size:clamp(15px,1.3vw,17px);line-height:1.5;color:#111;}
+
+    /* ---------------- Controls ---------------- */
+    .panel{
+      background:var(--panel);border:1px solid var(--line);border-radius:20px;
+      padding:clamp(16px,2.4vw,26px);display:grid;gap:18px;
+    }
+    .row{display:grid;gap:9px;}
+    .row__title{margin:0;font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);}
+    .row__title span{text-transform:none;letter-spacing:0;color:var(--dim-2);}
+    .opts{display:flex;flex-wrap:wrap;gap:8px;}
+    .opt{
+      font:inherit;font-size:12.5px;color:#cfd3d9;background:#1c1e23;border:1px solid var(--line-2);
+      border-radius:10px;padding:7px 12px;cursor:pointer;
+      transition:background .15s,border-color .15s,color .15s;
+    }
+    .opt:hover{background:#24262c;}
+    .opt[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#150b06;font-weight:600;}
+
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:18px;}
+    .btn{
+      font:inherit;font-size:12.5px;padding:9px 16px;border-radius:999px;
+      border:1px solid var(--line-2);background:#1c1e23;color:var(--txt);cursor:pointer;
+      transition:background .15s,border-color .15s,transform .05s;
+    }
+    .btn:hover{background:#24262c;}
+    .btn:active{transform:translateY(1px);}
+    .btn--primary{background:#fff;color:#111;border-color:#fff;font-weight:600;}
+    .btn--primary:hover{background:#eee;}
+    .btn--ghost{background:transparent;}
+
+    .field{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);}
+    .field select{font:inherit;font-size:12.5px;background:#1c1e23;color:var(--txt);border:1px solid var(--line-2);border-radius:8px;padding:6px 8px;}
+    .field input[type="checkbox"]{accent-color:var(--orange);width:15px;height:15px;}
+
+    /* ---------------- Legend / notes ---------------- */
+    .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+    .lcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;}
+    .lcard h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);}
+    .lcard dl{margin:0;display:grid;gap:9px;}
+    .lcard dt{font-family:var(--bracket);color:#ffb69e;font-size:12px;}
+    .lcard dd{margin:2px 0 0;color:#c3c8cf;font-size:13px;}
+    .lcard .cur{border-color:var(--orange);}
+    .lcard .rowline{display:flex;gap:10px;align-items:baseline;}
+    .lcard .rowline + .rowline{margin-top:9px;}
+
+    .notes{color:var(--dim);font-size:13px;line-height:1.6;border-top:1px solid var(--line);padding-top:18px;}
+    .notes b{color:#d6dae0;}
+    .notes ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;}
+
+    @media (max-width:900px){
+      .card{grid-template-columns:1fr;justify-items:start;}
+      .card__list{order:2;}
+    }
+
+    /* ---------------- SVG animation hooks ---------------- */
+    .tile .inner{transform-box:view-box;transform-origin:50% 50%;}
+    .tile .dot{transform-box:fill-box;transform-origin:50% 50%;}
+    .tile .number{transform-box:view-box;transform-origin:104.5px 122px;}
+    .tile .sweep{transform-box:view-box;}
+    [hidden]{display:none !important;}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <p class="tag">Демо · основной код страницы не затронут</p>
+    <h1>Анимации плитки «скоринг»</h1>
+    <p class="top__sub">
+      Плитка <code>adv-3</code> восстановлена как SVG-матрица из <b>416 точек</b> (координаты — из Figma, узел <code>2579:145821</code>).
+      Фазы — <b>интро → постоянная</b>; у каждой свой набор вариантов (аутро пока отложено).
+      Выбирайте варианты кнопками и проговаривайте решение по кодам, например «интро A1 · постоянная B5».
+    </p>
+  </header>
+
+  <main>
+    <!-- ============ Stage ============ -->
+    <section class="stage" aria-label="Плитка в контексте карточки преимуществ">
+      <div class="card">
+        <div class="tilebox">
+          <div class="tilewrap" id="tilewrap">
+            <div class="tile" id="tileScore"></div>
+            <div class="tile is-hidden" id="tilePlaceholder"></div>
+            <img class="png-overlay" id="pngOverlay" src="../assets/img/adv-3.png" alt="" aria-hidden="true" hidden />
+          </div>
+          <p class="tilebox__cap" id="tileCap">текущий элемент · 03 / скоринг</p>
+          <p class="status" id="status" aria-live="polite">—</p>
+        </div>
+
+        <ul class="card__list" role="list" aria-label="Преимущества продукта">
+          <li><span class="tab"><span class="tab__num">01/</span><span class="tab__label">одно окно для проверки</span></span></li>
+          <li><span class="tab"><span class="tab__num">02/</span><span class="tab__label">ии-поиск</span></span></li>
+          <li><span class="tab is-active"><span class="tab__num">03/</span><span class="tab__label">скоринг</span></span></li>
+          <li><span class="tab"><span class="tab__num">04/</span><span class="tab__label">понятный инструмент</span></span></li>
+        </ul>
+
+        <div class="card__text">
+          <p>Сервис показывает степень надёжности утверждения по понятной шкале и дополняет оценку кратким объяснением.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Controls ============ -->
+    <section class="panel" aria-label="Управление демо">
+      <div class="row">
+        <h2 class="row__title">Интро <span>— при появлении блока на странице</span></h2>
+        <div class="opts" data-group="intro">
+          <button type="button" class="opt" data-v="A1">A1 · набор по шкале</button>
+          <button type="button" class="opt" data-v="A2">A2 · волна</button>
+          <button type="button" class="opt" data-v="A3">A3 · сборка</button>
+          <button type="button" class="opt" data-v="A4">A4 · проявление</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <h2 class="row__title">Постоянная <span>— лёгкая пульсация в покое</span></h2>
+        <div class="opts" data-group="idle">
+          <button type="button" class="opt" data-v="B0">B0 · стоп-кадр (конец интро)</button>
+          <button type="button" class="opt" data-v="B1">B1 · дыхание</button>
+          <button type="button" class="opt" data-v="B2">B2 · мерцание точек</button>
+          <button type="button" class="opt" data-v="B3">B3 · блик</button>
+          <button type="button" class="opt" data-v="B4">B4 · пульс ядра</button>
+          <button type="button" class="opt" data-v="B5">B5 · шкала 0 ⇄ 600</button>
+        </div>
+      </div>
+
+      <div class="row" hidden>
+        <h2 class="row__title">Аутро <span>— при переключении к следующему элементу</span></h2>
+        <div class="opts" data-group="outro">
+          <button type="button" class="opt" data-v="C1">C1 · обратная волна</button>
+          <button type="button" class="opt" data-v="C2">C2 · схлопывание</button>
+          <button type="button" class="opt" data-v="C3">C3 · затухание</button>
+          <button type="button" class="opt" data-v="C4">C4 · сдвиг</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn--primary" id="playCycle">▶ Проиграть цикл</button>
+        <button type="button" class="btn" id="playIntro">Только интро</button>
+        <button type="button" class="btn" id="playIdle">Только постоянная</button>
+        <button type="button" class="btn" id="playOutro" hidden>Аутро (+ возврат)</button>
+        <button type="button" class="btn" id="playNext" hidden>Следующий элемент →</button>
+        <button type="button" class="btn btn--ghost" id="reset">Стоп / сброс</button>
+
+        <span class="field" hidden>
+          Стык:
+          <select id="seam">
+            <option value="seq">последовательно</option>
+            <option value="overlap">с перекрытием</option>
+          </select>
+        </span>
+        <span class="field">
+          Значение интро:
+          <input type="number" id="value" min="0" max="1000" step="1" value="650" />
+        </span>
+        <span class="field">
+          Скорость:
+          <select id="speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option>
+          </select>
+        </span>
+        <span class="field">
+          Масштаб:
+          <select id="zoom">
+            <option value="200" selected>200 px</option>
+            <option value="280">280 px</option>
+            <option value="360">360 px</option>
+          </select>
+        </span>
+        <span class="field">
+          <input type="checkbox" id="png" /> наложить PNG для сверки
+        </span>
+      </div>
+    </section>
+
+    <!-- ============ Legend ============ -->
+    <section class="legend" aria-label="Расшифровка вариантов">
+      <div class="lcard">
+        <h3>Интро (A)</h3>
+        <dl>
+          <div><dt>A1 · набор по шкале</dt><dd>По механике B5: счётчик идёт 0 → <span class="js-value">650</span>, а дуга шкалы заполняется <b>пропорционально</b> значению (<span class="js-value">650</span> = вся дуга).</dd></div>
+          <div><dt>A2 · волна</dt><dd>Каскад точек по диагонали (по x + y): точки проявляются по яркости в порядке волны.</dd></div>
+          <div><dt>A3 · сборка</dt><dd>Сначала проявляется узор (шкала и цифры), затем «достраивается» фоновая сетка.</dd></div>
+          <div><dt>A4 · проявление</dt><dd>Плитка мягко проявляется целиком — только по яркости, без движения.</dd></div>
+        </dl>
+      </div>
+      <div class="lcard">
+        <h3>Постоянная (B)</h3>
+        <dl>
+          <div><dt>B0 · стоп-кадр (конец интро)</dt><dd>Постоянная держит <b>конец интро</b>: число и заполнение дуги по текущему значению (по умолчанию <span class="js-value">650</span> = вся дуга). Значение правится полем «Значение интро» в любой момент.</dd></div>
+          <div><dt>B1 · дыхание</dt><dd>Вся плитка едва заметно дышит — плавно меняется яркость (геометрия не двигается).</dd></div>
+          <div><dt>B2 · мерцание точек</dt><dd>Отдельные фоновые точки не синхронно притухают и разгораются.</dd></div>
+          <div><dt>B3 · блик</dt><dd>Мягкая волна яркости проходит по точкам слева-направо (без движения геометрии).</dd></div>
+          <div><dt>B4 · пульс ядра</dt><dd>Дышат только узор и цифры — по яркости.</dd></div>
+          <div><dt>B5 · шкала 0 ⇄ <span class="js-value">650</span></dt><dd>Значение ходит 0 → <span class="js-value">650</span> → 0, а дуга заполняется <b>пропорционально</b> значению: <span class="js-value">650</span> = вся дуга (π), половина — половина, 0 — пусто. Медленно, чтобы цифры читались.</dd></div>
+        </dl>
+      </div>
+      <div class="lcard" hidden>
+        <h3>Аутро (C)</h3>
+        <dl>
+          <div><dt>C1 · обратная волна</dt><dd>Точки гаснут каскадом в обратном порядке.</dd></div>
+          <div><dt>C2 · схлопывание</dt><dd>Точки гаснут от краёв к центру, затем гаснет плитка (схлопывание по яркости).</dd></div>
+          <div><dt>C3 · затухание</dt><dd>Плитка равномерно притухает и исчезает.</dd></div>
+          <div><dt>C4 · сдвиг</dt><dd>Точки уходят волной слева-направо (сдвиг по яркости).</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ============ Notes ============ -->
+    <section class="notes">
+      <p><b>Допущения демо.</b></p>
+      <ul>
+        <li>Все анимации — <b>только по яркости</b>: геометрия точек и плитки не двигается (ни масштаба, ни сдвига, ни всплытия). Меняются лишь прозрачность и цифры счётчика.</li>
+        <li>Цифры «200» в дизайне — текстовый слой, а не точки, поэтому в демо они собраны <b>точечным шрифтом 5×7</b> в стиле плитки; на этапе утверждения скорректируем форму.</li>
+        <li>Значение (число в конце интро) задаётся полем <b>«Значение интро»</b> и правится <b>в любой момент</b> прямо в демо (по умолчанию <span class="js-value">650</span>). Оно же — верх шкалы: интро считает 0 → значение, а «постоянная» держит это значение стоп-кадром (<b>B0</b>).</li>
+        <li>Шкала (постоянная <b>B5</b>) — <b>0 … значение</b>, где значение = вся дуга шкалы (π): дуга заполняется пропорционально. Значений и цифр этих разрядов нет в дизайне — шрифт сгенерирован по месту. Темп подобран так, чтобы цифры не мелькали; медленнее — ползунком «скорость».</li>
+        <li>Интро <b>A1</b> работает по механике <b>B5</b>: счётчик идёт 0 → <span class="js-value">650</span>, дуга заполняется пропорционально значению (<span class="js-value">650</span> = вся дуга) с мягким фронтом.</li>
+        <li>тайминги-ориентир: интро 0.6–0.9 с, постоянная — циклы 4–6 с (мягкое изменение яркости), аутро 0.3–0.6 с. Всё правится ползунком «скорость».</li>
+        <li><b>Аутро (C) и симулятор переключения временно убраны</b> из демо — вернём после утверждения интро и постоянной. Код аутро сохранён в файле и не удалён.</li>
+        <li>В проде анимации должны уважать <b>prefers-reduced-motion</b>; в демо всё играется всегда.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="score-dots.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var NS = "http://www.w3.org/2000/svg";
+    var TILE = 200;
+
+    function svg(tag, attrs) {
+      var n = document.createElementNS(NS, tag);
+      if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
+    }
+
+    /* ---------- Точечный шрифт цифр 5×7 (счётчик) ---------- */
+    var FONT = {
+      "0": ["01110","10001","10001","10001","10001","10001","01110"],
+      "1": ["00100","01100","00100","00100","00100","00100","01110"],
+      "2": ["01110","10001","00001","00010","00100","01000","11111"],
+      "3": ["11111","00010","00100","00010","00001","10001","01110"],
+      "4": ["00010","00110","01010","10010","11111","00010","00010"],
+      "5": ["11111","10000","11110","00001","00001","10001","01110"],
+      "6": ["00110","01000","10000","11110","10001","10001","01110"],
+      "7": ["11111","00001","00010","00100","01000","01000","01000"],
+      "8": ["01110","10001","10001","01110","10001","10001","01110"],
+      "9": ["01110","10001","10001","01111","00001","00010","01100"]
+    };
+    var COLS = 5, ROWS = 7, GAPC = 2;
+    var PITCH_X = 5.0, PITCH_Y = 4.6, NUM_R = 1.6, STRIDE = COLS + GAPC;
+    var NUM_CX = 104.5, NUM_CY = 122;
+    var MAX_DIGITS = 4;                                           /* «1000» = 4 знака */
+    var NUM_Y0 = NUM_CY - (ROWS - 1) * PITCH_Y / 2;
+
+    function makeNumber() {
+      var g = svg("g", { class: "number" });
+      var pools = [], i, k;
+      for (i = 0; i < MAX_DIGITS; i++) {
+        var pool = [];
+        for (k = 0; k < COLS * ROWS; k++) {
+          var c = svg("circle", { r: NUM_R, fill: "#fff", opacity: 0 });
+          g.appendChild(c);
+          pool.push(c);
+        }
+        pools.push(pool);
+      }
+      function blank(pool) {
+        for (var n = 0; n < pool.length; n++) pool[n].setAttribute("opacity", 0);
+      }
+      function setDigit(pool, ch, x0) {
+        var glyph = FONT[ch] || FONT["0"], n = 0;
+        for (var r = 0; r < ROWS; r++) {
+          for (var c = 0; c < COLS; c++) {
+            if (glyph[r][c] === "1") {
+              var cc = pool[n++];
+              cc.setAttribute("cx", x0 + c * PITCH_X);
+              cc.setAttribute("cy", NUM_Y0 + r * PITCH_Y);
+              cc.setAttribute("opacity", 1);
+            }
+          }
+        }
+        for (; n < pool.length; n++) pool[n].setAttribute("opacity", 0);
+      }
+      /* число рисуется по фактической длине строки и центрируется:
+         «200» — как в дизайне, «1000» — четыре знака, «7» — один */
+      function setText(str) {
+        str = String(str);
+        if (str.length > MAX_DIGITS) str = str.slice(str.length - MAX_DIGITS);
+        var L = str.length, totalCols = L * COLS + (L - 1) * GAPC;
+        var x0 = NUM_CX - (totalCols - 1) * PITCH_X / 2;
+        for (var d = 0; d < MAX_DIGITS; d++) {
+          if (d < L) setDigit(pools[d], str[d], x0 + d * STRIDE * PITCH_X);
+          else blank(pools[d]);
+        }
+      }
+      return { g: g, setText: setText };
+    }
+
+    /* ---------- Общая сборка SVG-обвязки (defs) ---------- */
+    function tileDefs(uid) {
+      var defs = svg("defs");
+      var clip = svg("clipPath", { id: "clip-" + uid });
+      clip.appendChild(svg("rect", { x: 0, y: 0, width: 200, height: 200, rx: 30 }));
+      defs.appendChild(clip);
+      var grad = svg("linearGradient", { id: "sheen-" + uid, x1: 0, y1: 0, x2: 1, y2: 0 });
+      grad.appendChild(svg("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0 }));
+      grad.appendChild(svg("stop", { offset: 0.5, "stop-color": "#fff", "stop-opacity": 0.22 }));
+      grad.appendChild(svg("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }));
+      defs.appendChild(grad);
+      return { defs: defs, clipId: "clip-" + uid, gradId: "sheen-" + uid };
+    }
+
+    function sweepLayer(ids) {
+      var wrap = svg("g", { "clip-path": "url(#" + ids.clipId + ")" });
+      var rot = svg("g", { transform: "rotate(18 100 100)" });
+      var rect = svg("rect", {
+        class: "sweep", x: -170, y: -60, width: 130, height: 320, fill: "url(#" + ids.gradId + ")"
+      });
+      rot.appendChild(rect); wrap.appendChild(rot);
+      return { wrap: wrap, rect: rect };
+    }
+
+    /* ---------- Порядок точек вдоль дуги шкалы ---------- */
+    /* Вписываем окружность (метод Каса) и сортируем точки по углу от её центра:
+       ряд начинается у нижнего угла дуги и идёт вдоль неё к другому концу
+       (значение 0 — в нижнем углу, 1000 — на другом конце). */
+    function orderAlongArc(dots) {
+      var n = dots.length;
+      if (n < 3) { dots.forEach(function (d, i) { d.order = i; }); return dots; }
+      var Sx = 0, Sy = 0, Sxx = 0, Syy = 0, Sxy = 0, Sxz = 0, Syz = 0, Sz = 0;
+      dots.forEach(function (d) {
+        var z = d.x * d.x + d.y * d.y;
+        Sx += d.x; Sy += d.y; Sxx += d.x * d.x; Syy += d.y * d.y;
+        Sxy += d.x * d.y; Sxz += d.x * z; Syz += d.y * z; Sz += z;
+      });
+      var det = Sxx * (Syy * n - Sy * Sy) - Sxy * (Sxy * n - Sy * Sx) + Sx * (Sxy * Sy - Syy * Sx);
+      var cx = 0, cy = 0;
+      if (Math.abs(det) > 1e-9) {
+        var A = Sxz * (Syy * n - Sy * Sy) - Sxy * (Syz * n - Sy * Sz) + Sx * (Syz * Sy - Syy * Sz);
+        var B = Sxx * (Syz * n - Sy * Sz) - Sxz * (Sxy * n - Sy * Sx) + Sx * (Sxy * Sz - Syz * Sx);
+        cx = A / (2 * det); cy = B / (2 * det);
+      }
+      dots.forEach(function (d) {
+        d.a = (Math.atan2(d.y - cy, d.x - cx) * 180 / Math.PI + 360) % 360;
+      });
+      dots.sort(function (p, q) { return p.a - q.a; });
+      dots.forEach(function (d, i) { d.order = i; });
+      return dots;
+    }
+
+    /* ---------- Скоринг-плитка ---------- */
+    function buildScoreTile(host) {
+      var data = window.CONTEXT_TILES.score;
+      var ids = tileDefs("score");
+      var root = svg("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": "Плитка скоринга: шкала и оценка 200" });
+      root.appendChild(ids.defs);
+      root.appendChild(svg("rect", { x: 0, y: 0, width: 200, height: 200, rx: 30, fill: data.bg }));
+
+      var inner = svg("g", { class: "inner" });
+      var dotsG = svg("g", { class: "dots" });
+      var items = [];
+      data.dots.forEach(function (d) {
+        var x = d[0], y = d[1], s = d[2];
+        var c = svg("circle", { class: "dot", cx: x, cy: y, r: s / 2, fill: "#fff" });
+        c.dataset.x = x; c.dataset.y = y; c.dataset.s = s;
+        c.dataset.kind = s <= 1 ? "grid" : (s >= 4 ? "gauge" : "texture");
+        dotsG.appendChild(c);
+        items.push({ el: c, x: x, y: y, s: s, kind: c.dataset.kind });
+      });
+      inner.appendChild(dotsG);
+
+      var num = makeNumber();
+      inner.appendChild(num.g);
+
+      var sweep = sweepLayer(ids);
+      inner.appendChild(sweep.wrap);
+      root.appendChild(inner);
+      host.appendChild(root);
+
+      num.setText(String(state.value));
+
+      var gauge = orderAlongArc(items.filter(function (d) { return d.kind === "gauge"; }));
+
+      return { root: root, inner: inner, items: items, gauge: gauge, num: num, sweep: sweep.rect, host: host };
+    }
+
+    /* ---------- Заглушка «следующий элемент» ---------- */
+    function buildPlaceholderTile(host) {
+      var ids = tileDefs("ph");
+      var root = svg("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": "Заглушка следующего элемента" });
+      root.appendChild(ids.defs);
+      root.appendChild(svg("rect", { x: 0, y: 0, width: 200, height: 200, rx: 30, fill: "#101014" }));
+
+      var inner = svg("g", { class: "inner" });
+      var dotsG = svg("g", { class: "dots" });
+      var items = [];
+      function add(x, y, s, kind) {
+        var c = svg("circle", { class: "dot", cx: x, cy: y, r: s / 2, fill: "#fff" });
+        c.dataset.x = x; c.dataset.y = y; c.dataset.s = s; c.dataset.kind = kind;
+        dotsG.appendChild(c);
+        items.push({ el: c, x: x, y: y, s: s, kind: kind });
+      }
+      var x, y;
+      for (y = 9.5; y <= 189.5; y += 9)
+        for (x = 14.5; x <= 185.5; x += 9) add(x, y, 1, "grid");
+      /* небольшой ромб-акцент в центре, чтобы заглушка читалась как «другой элемент» */
+      var i, j;
+      for (i = -3; i <= 3; i++)
+        for (j = -3; j <= 3; j++) {
+          var d = Math.abs(i) + Math.abs(j);
+          if (d <= 3) add(100.5 + i * 9, 99.5 + j * 9, 6 - d * 1.5, "gauge");
+        }
+      inner.appendChild(dotsG);
+      var sweep = sweepLayer(ids);
+      inner.appendChild(sweep.wrap);
+      root.appendChild(inner);
+      host.appendChild(root);
+
+      var gauge = orderAlongArc(items.filter(function (it) { return it.kind === "gauge"; }));
+
+      return { root: root, inner: inner, items: items, gauge: gauge, num: null, sweep: sweep.rect, host: host };
+    }
+
+    /* ---------- Движок анимации ---------- */
+    var state = { intro: "A1", idle: "B2", outro: "C1", seam: "seq", speed: 1, value: 650 };
+    var IDLE_LABEL = { B0: "стоп-кадр (конец интро)", B1: "дыхание", B2: "мерцание точек", B3: "блик", B4: "пульс ядра", B5: "шкала 0⇄650" };
+    var active = [];
+    var timers = [];
+    var gen = 0;
+    var counterRAF = 0;
+    var idleRAF = 0;
+
+    function tm(ms) { return ms / state.speed; }
+
+    function anim(el, keyframes, opts) {
+      opts = opts || {};
+      var o = { fill: opts.fill || "none" };
+      if (opts.duration != null) o.duration = tm(opts.duration);
+      if (opts.delay != null) o.delay = tm(opts.delay);
+      if (opts.iterations != null) o.iterations = opts.iterations;
+      if (opts.easing) o.easing = opts.easing;
+      var a = el.animate(keyframes, o);
+      active.push(a);
+      return a;
+    }
+
+    function stopAll() {
+      for (var i = 0; i < active.length; i++) { try { active[i].cancel(); } catch (e) {} }
+      active.length = 0;
+      cancelAnimationFrame(counterRAF);
+      cancelAnimationFrame(idleRAF);
+    }
+    function clearTimers() {
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers.length = 0;
+    }
+    function later(ms, fn) {
+      var id = setTimeout(fn, tm(ms));
+      timers.push(id);
+      return id;
+    }
+    function clearInline(tile) {
+      if (!tile) return;
+      for (var i = 0; i < tile.items.length; i++) {
+        tile.items[i].el.style.opacity = "";
+        tile.items[i].el.style.transform = "";
+      }
+    }
+    function bump() { gen++; stopAll(); clearTimers(); clearInline(current); }
+
+    var tiles = {};
+    var current = null;
+
+    /* ---- Общая отрисовка шкалы ---- */
+    var GAUGE_W = 0.12;                    /* ширина мягкого фронта вдоль дуги */
+    function paintGauge(tile, value, max) {
+      /* Заполняет дугу пропорционально значению: max = вся дуга (π).
+         Меняется только яркость точек — геометрия не двигается. */
+      if (!tile || !tile.gauge) return;
+      var gauge = tile.gauge, N = gauge.length;
+      var f = max > 0 ? Math.max(0, Math.min(1, value / max)) : 1;
+      if (tile.num) tile.num.setText(String(value));
+      for (var i = 0; i < N; i++) {
+        var q = N > 1 ? i / (N - 1) : 0;
+        var a = (f * (1 + GAUGE_W) - q) / GAUGE_W;   /* 0 — нижний угол дуги, max — другой конец */
+        a = a < 0 ? 0 : (a > 1 ? 1 : a);
+        gauge[i].el.style.opacity = (0.28 + 0.72 * a).toFixed(3);
+      }
+    }
+
+    /* ---- ИНТРО ---- */
+    var INTRO = {
+      A1: function (tile) {
+        /* «набор по шкале» по механике B5: счётчик идёт 0 → значение, а дуга
+           заполняется строго пропорционально значению (значение = вся дуга)
+           с тем же мягким фронтом вдоль дуги. */
+        var MAX = state.value;
+        var dur = 1800;
+        var myGen = gen;
+        var t0 = performance.now();
+        function frame() {
+          if (myGen !== gen) return;
+          var p = Math.min(1, (performance.now() - t0) / tm(dur));
+          var e = p * p * (3 - 2 * p);                 /* замедление у краёв, чтобы 0 и значение читались */
+          paintGauge(tile, Math.round(MAX * e), MAX);
+          if (p < 1) counterRAF = requestAnimationFrame(frame);
+          else paintGauge(tile, MAX, MAX);
+        }
+        counterRAF = requestAnimationFrame(frame);
+        /* остальные точки плитки проявляются по яркости */
+        var maxT = dur;
+        tile.items.forEach(function (d) {
+          if (d.kind === "gauge") return;
+          var delay = ((d.x + d.y) / 400) * 160 + Math.random() * 40;
+          anim(d.el, [
+            { opacity: 0 },
+            { opacity: 1 }
+          ], { duration: 260, delay: delay, easing: "ease-out", fill: "both" });
+          maxT = Math.max(maxT, delay + 260);
+        });
+        return maxT;
+      },
+      A2: function (tile) {
+        var maxT = 0;
+        tile.items.forEach(function (d) {
+          var delay = ((d.x + d.y) / 400) * 520 + Math.random() * 30;
+          anim(d.el, [
+            { opacity: 0 },
+            { opacity: 1 }
+          ], { duration: 320, delay: delay, easing: "ease-out", fill: "both" });
+          maxT = Math.max(maxT, delay + 320);
+        });
+        if (tile.num) anim(tile.num.g, [
+          { opacity: 0 },
+          { opacity: 1 }
+        ], { duration: 420, delay: 380, easing: "ease-out", fill: "both" });
+        return maxT;
+      },
+      A3: function (tile) {
+        var maxT = 0;
+        tile.items.forEach(function (d) {
+          var isPattern = d.kind !== "grid";
+          var delay = isPattern ? Math.random() * 240 : 220 + ((d.x + d.y) / 400) * 300 + Math.random() * 60;
+          anim(d.el, [
+            { opacity: 0 },
+            { opacity: 1 }
+          ], { duration: 280, delay: delay, easing: "ease-out", fill: "both" });
+          maxT = Math.max(maxT, delay + 280);
+        });
+        if (tile.num) anim(tile.num.g, [
+          { opacity: 0 },
+          { opacity: 1 }
+        ], { duration: 320, delay: 180, easing: "ease-out", fill: "both" });
+        return maxT;
+      },
+      A4: function (tile) {
+        /* «проявление»: плитка проявляется целиком, только по яркости */
+        anim(tile.inner, [
+          { opacity: 0 },
+          { opacity: 1 }
+        ], { duration: 700, easing: "cubic-bezier(.22,.61,.36,1)", fill: "both" });
+        return 760;
+      }
+    };
+
+    /* ---- ПОСТОЯННАЯ ---- */
+    var IDLE = {
+      B0: function (tile) {
+        /* «стоп-кадр»: постоянная = конец интро — держит число и заполнение
+           дуги по текущему значению, без анимации (только яркость фиксирована) */
+        paintGauge(tile, state.value, state.value);
+      },
+      B1: function (tile) {
+        /* «дыхание» только по яркости: геометрия точек не меняется */
+        anim(tile.inner, [
+          { opacity: 0.9 },
+          { offset: 0.5, opacity: 1 },
+          { opacity: 0.9 }
+        ], { duration: 4500, iterations: Infinity, easing: "ease-in-out", fill: "both" });
+      },
+      B2: function (tile) {
+        tile.items.forEach(function (d) {
+          if (d.kind === "gauge") return;
+          var dur = 2200 + Math.random() * 3000;
+          anim(d.el, [
+            { opacity: 1 },
+            { offset: 0.5, opacity: 0.25 },
+            { opacity: 1 }
+          ], { duration: dur, delay: -Math.random() * dur, iterations: Infinity, easing: "ease-in-out" });
+        });
+      },
+      B3: function (tile) {
+        /* «блик» без движения геометрии: мягкая полоса яркости проходит
+           по точкам слева-направо (меняется только яркость) */
+        var items = tile.items;
+        var myGen = gen;
+        var t0 = performance.now();
+        var per = 6000;
+        function frame() {
+          if (myGen !== gen) return;
+          var ph = ((performance.now() - t0) / tm(per)) % 1;
+          var c = -0.3 + ph * 1.6;                       /* центр полосы вдоль оси блика */
+          for (var i = 0; i < items.length; i++) {
+            var d = items[i];
+            var u = (d.x * 0.88 + d.y * 0.12) / 200;      /* проекция точки на ось */
+            var k = 1 - Math.min(1, Math.abs(u - c) / 0.26);
+            d.el.style.opacity = (0.72 + 0.28 * k).toFixed(3);
+          }
+          idleRAF = requestAnimationFrame(frame);
+        }
+        idleRAF = requestAnimationFrame(frame);
+      },
+      B4: function (tile) {
+        /* «пульс ядра»: дуга шкалы и цифры дышат только по яркости */
+        var targets = tile.gauge.length ? tile.gauge : tile.items;
+        targets.forEach(function (d, i) {
+          anim(d.el, [
+            { opacity: 1 },
+            { offset: 0.5, opacity: 0.55 },
+            { opacity: 1 }
+          ], { duration: 3400, delay: -((i * 30) % 400), iterations: Infinity, easing: "ease-in-out" });
+        });
+        if (tile.num) anim(tile.num.g, [
+          { opacity: 1 },
+          { offset: 0.5, opacity: 0.55 },
+          { opacity: 1 }
+        ], { duration: 3400, iterations: Infinity, easing: "ease-in-out" });
+      },
+      B5: function (tile) {
+        /* шкала 0 ⇄ значение: значение ходит 0 → MAX → 0, дуга заполняется
+           пропорционально значению (MAX = вся дуга шкалы = π) */
+        var MAX = state.value;
+        /* период подобран так, чтобы на быстром участке число менялось
+           на ~2–3 за кадр и цифры не мелькали (замедляется ползунком «скорость») */
+        var per = 12000;                      /* полный проход 0→MAX→0, мс */
+        var myGen = gen;
+        var t0 = performance.now();
+        function frame() {
+          if (myGen !== gen) return;
+          var ph = ((performance.now() - t0) / tm(per)) % 1;
+          var tri = ph < 0.5 ? ph * 2 : 2 - ph * 2;    /* 0…1…0 */
+          var e = tri * tri * (3 - 2 * tri);           /* замедление у краёв, чтобы 0 и MAX читались */
+          paintGauge(tile, Math.round(MAX * e), MAX);
+          idleRAF = requestAnimationFrame(frame);
+        }
+        idleRAF = requestAnimationFrame(frame);
+      }
+    };
+
+    /* ---- АУТРО ---- */
+    var OUTRO = {
+      C1: function (tile) {
+        var maxT = 0;
+        tile.items.forEach(function (d) {
+          var delay = (1 - (d.x + d.y) / 400) * 240;
+          anim(d.el, [
+            { opacity: 1 },
+            { opacity: 0 }
+          ], { duration: 220, delay: delay, easing: "ease-in", fill: "both" });
+          maxT = Math.max(maxT, delay + 220);
+        });
+        if (tile.num) anim(tile.num.g, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 40, fill: "both" });
+        return maxT;
+      },
+      C2: function (tile) {
+        /* «схлопывание» по яркости: точки гаснут от краёв к центру,
+           затем гаснет и фон плитки */
+        var maxT = 0;
+        tile.items.forEach(function (d) {
+          var dist = Math.sqrt((d.x - 100) * (d.x - 100) + (d.y - 100) * (d.y - 100)) / 141;
+          var delay = (1 - dist) * 240;
+          anim(d.el, [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 240, delay: delay, easing: "ease-in", fill: "both" });
+          maxT = Math.max(maxT, delay + 240);
+        });
+        anim(tile.inner, [{ opacity: 1 }, { offset: 0.4, opacity: 1 }, { opacity: 0 }],
+          { duration: maxT + 160, easing: "ease-in", fill: "both" });
+        if (tile.num) anim(tile.num.g, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 240, fill: "both" });
+        return maxT + 160;
+      },
+      C3: function (tile) {
+        anim(tile.inner, [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 320, easing: "ease-in", fill: "both" });
+        return 320;
+      },
+      C4: function (tile) {
+        /* «сдвиг» по яркости: точки уходят волной слева-направо */
+        var maxT = 0;
+        tile.items.forEach(function (d) {
+          var delay = (d.x / 200) * 220;
+          anim(d.el, [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 200, delay: delay, easing: "ease-in", fill: "both" });
+          maxT = Math.max(maxT, delay + 200);
+        });
+        anim(tile.inner, [{ opacity: 1 }, { offset: 0.5, opacity: 1 }, { opacity: 0 }],
+          { duration: maxT + 160, easing: "ease-in", fill: "both" });
+        if (tile.num) anim(tile.num.g, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: 60, fill: "both" });
+        return maxT + 160;
+      }
+    };
+
+    /* ---- Оркестрация фаз ---- */
+    function setStatus(textText) {
+      var el = document.getElementById("status");
+      if (el) el.textContent = textText;
+    }
+    function idleStart(tile) {
+      /* B5 сама ведёт число; остальные «постоянные» отталкиваются от конечного
+         значения интро — ставим число и заполнение дуги по этому значению */
+      if (state.idle !== "B5") paintGauge(tile, state.value, state.value);
+      IDLE[state.idle](tile);
+      setStatus("постоянная " + state.idle + " · " + IDLE_LABEL[state.idle]);
+    }
+    function scheduleIdle(afterMs) {
+      later(afterMs, function () {
+        stopAll();
+        idleStart(current);
+      });
+    }
+    function playIntro() {
+      bump();
+      setStatus("интро " + state.intro + "…");
+      var d = INTRO[state.intro](current);
+      scheduleIdle(d + 30);
+    }
+    function playIdle() {
+      bump();
+      idleStart(current);
+    }
+    function playOutro() {
+      bump();
+      setStatus("аутро " + state.outro + " …");
+      var d = OUTRO[state.outro](current);
+      /* в реальном переключении за аутро сразу следует интро следующего
+         элемента, поэтому здесь плитка возвращается тем же интро */
+      later(d + 320, function () {
+        stopAll();
+        var inDur = INTRO[state.intro](current);
+        setStatus("возврат · интро " + state.intro + "…");
+        scheduleIdle(inDur + 30);
+      });
+    }
+    function playNext() {
+      bump();
+      var a = current;
+      var b = (current === tiles.score) ? tiles.placeholder : tiles.score;
+      var seam = state.seam === "seq" ? "последовательно" : "с перекрытием";
+      setStatus("аутро " + state.outro + " → стык (" + seam + ") → интро " + state.intro);
+      var outDur = OUTRO[state.outro](a);
+      var wait = state.seam === "seq" ? outDur + 60 : outDur * 0.35;
+      later(wait, function () {
+        stopAll();
+        a.host.classList.add("is-hidden");
+        b.host.classList.remove("is-hidden");
+        current = b;
+        updateCaption();
+        var inDur = INTRO[state.intro](b);
+        scheduleIdle(inDur + 30);
+      });
+    }
+    function reset() {
+      bump();
+      current.items.forEach(function (d) { d.el.style.opacity = ""; d.el.style.transform = ""; });
+      current.inner.style.opacity = "";
+      current.inner.style.transform = "";
+      paintGauge(current, state.value, state.value);
+      if (current.num) current.num.g.style.opacity = "";
+      if (current.sweep) current.sweep.style.transform = "";
+      setStatus("стоп · статичный кадр · значение " + state.value);
+    }
+
+    function updateCaption() {
+      document.getElementById("tileCap").textContent = (current === tiles.score)
+        ? "текущий элемент · 03 / скоринг"
+        : "следующий элемент · заглушка";
+    }
+
+    /* ---- Wiring UI ---- */
+    function setGroup(name, value) {
+      var group = document.querySelector('[data-group="' + name + '"]');
+      Array.prototype.forEach.call(group.querySelectorAll(".opt"), function (btn) {
+        btn.setAttribute("aria-pressed", btn.dataset.v === value ? "true" : "false");
+      });
+    }
+    /* ---- Значение (конец интро) ---- */
+    function syncValueLabels() {
+      var v = state.value;
+      IDLE_LABEL.B5 = "шкала 0⇄" + v;
+      var b5 = document.querySelector('[data-group="idle"] .opt[data-v="B5"]');
+      if (b5) b5.textContent = "B5 · шкала 0 ⇄ " + v;
+      Array.prototype.forEach.call(document.querySelectorAll(".js-value"), function (el) {
+        el.textContent = v;
+      });
+    }
+    function applyValue(v) {
+      v = Math.max(0, Math.round(v) || 0);
+      state.value = v;
+      syncValueLabels();
+      bump();                                   /* останавливаем текущую анимацию… */
+      paintGauge(current, v, v);                /* …и сразу показываем стоп-кадр */
+      if (current && current.num) current.num.g.style.opacity = "";
+      setStatus("значение " + v + " · стоп-кадр («постоянная» = конец интро)");
+    }
+
+    function wireGroup(name, key) {
+      var group = document.querySelector('[data-group="' + name + '"]');
+      group.addEventListener("click", function (e) {
+        var btn = e.target.closest(".opt");
+        if (!btn) return;
+        state[key] = btn.dataset.v;
+        setGroup(name, state[key]);
+        /* мгновенная обратная связь: переигрываем фазу с новым вариантом */
+        if (key === "intro") playIntro();
+        else if (key === "idle") playIdle();
+        else playOutro();
+      });
+    }
+
+    function init() {
+      if (!window.CONTEXT_TILES || !window.CONTEXT_TILES.score) {
+        document.querySelector(".stage").insertAdjacentHTML("beforeend",
+          '<p style="color:#ff8f6b">Не загрузился файл данных demo/score-dots.js — откройте страницу из папки demo.</p>');
+        return;
+      }
+      tiles.score = buildScoreTile(document.getElementById("tileScore"));
+      tiles.placeholder = buildPlaceholderTile(document.getElementById("tilePlaceholder"));
+      current = tiles.score;
+      syncValueLabels();
+      paintGauge(tiles.score, state.value, state.value);
+
+      setGroup("intro", state.intro);
+      setGroup("idle", state.idle);
+      setGroup("outro", state.outro);
+      wireGroup("intro", "intro");
+      wireGroup("idle", "idle");
+      wireGroup("outro", "outro");
+
+      document.getElementById("playCycle").addEventListener("click", playIntro);
+      document.getElementById("playIntro").addEventListener("click", playIntro);
+      document.getElementById("playIdle").addEventListener("click", playIdle);
+      document.getElementById("playOutro").addEventListener("click", playOutro);
+      document.getElementById("playNext").addEventListener("click", playNext);
+      document.getElementById("reset").addEventListener("click", reset);
+
+      document.getElementById("seam").addEventListener("change", function (e) { state.seam = e.target.value; });
+      document.getElementById("value").addEventListener("input", function (e) {
+        var v = parseInt(e.target.value, 10);
+        applyValue(isNaN(v) ? 0 : v);
+      });
+      document.getElementById("speed").addEventListener("change", function (e) {
+        state.speed = parseFloat(e.target.value);
+      });
+      document.getElementById("zoom").addEventListener("change", function (e) {
+        document.getElementById("tilewrap").style.width = e.target.value + "px";
+      });
+      document.getElementById("png").addEventListener("change", function (e) {
+        document.getElementById("pngOverlay").hidden = !e.target.checked;
+      });
+
+      playIntro();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
