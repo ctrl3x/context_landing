@@ -360,6 +360,33 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
   вторая едет (99.6 px).
 - **Закоммичено** — `ae8201c`.
 
+### Hero-слоган: печать с кареткой (2026-12-19, ветка `agent/typewriter-hero`, влито S1)
+
+- **Задача (user):** «на "Проверяйте утверждения. Изучайте источники." сделай эффект
+  печати с движением каретки» — scope: только слоган героя.
+- **Почему не чистый CSS.** Классический трюк `width: 0 → Nch` + `steps(N)` требует
+  одной строки и моно-метрики; на **390px слоган уже переносится на две строки**, и
+  width-версия обрезала бы текст на мобиле ⇒ сделано на JS.
+- **Реализация.** `index.html`: слоган завёрнут в `.hero__type` — внутри невидимый
+  `.hero__type-ghost` (тот же текст + каретка, `visibility: hidden`) держит **финальный**
+  размер параграфа, а абсолютный `.hero__type-live` печатается; каретка — сосед
+  напечатанного текста, поэтому едет за ним и переносится вместе со строкой.
+  `assets/css/styles.css`: три правила `.hero__type*`. `assets/js/main.js`: цикл —
+  48 мс на символ, 320 мс стартовая пауза, **~3 с держит готовую строку**, стирает с
+  той же скоростью, 0.9 с пустая пауза, заново; при `prefers-reduced-motion` не
+  запускается (полный слоган уже есть в HTML — скрипт-less и reduced-motion видят
+  готовую строку).
+- **Проверено интегратором** (headless CDP, кэш off, **0 ошибок консоли**) на
+  1280×900 и 390×844: печать доходит до всех **43** символов, плато готовой строки
+  **2.9–3.0 с**, печать **19.5–20.5** симв/с и стирание **20–20.5** (одна скорость,
+  как в задании); `fieldH`/`fieldY` **не меняются за весь цикл** (131.8 / 334.1 на
+  1280, 127 / 401.6 на 390) — переливки вёрстки нет; на 390 слоган в две строки,
+  каретка уходит на вторую; при `prefers-reduced-motion: reduce` полный слоган сразу
+  и движения нет; горизонтального переполнения нет. Регрессия лент отзывов — те же
+  21.3333s / 66.7 px/s, что в `ae8201c`.
+- **Файлы:** `index.html`, `assets/css/styles.css`, `assets/js/main.js` (только
+  hero-слоган). **Мерж:** `agent/typewriter-hero` (`5a1e53e`) влита в `main`.
+
 ## Next (suggested)
 
 1. **Review the animations demo** (`demo/animations.html`) and approve a variant
@@ -373,7 +400,10 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
 3. Confirm the open questions (FAQ answers Q2–Q5, testimonial-grid adaptation,
    low-contrast label/nav text, form target).
 4. Optional: self-host webfonts; fine-tune spacing against per-section paddings.
-5. Then commit (on user instruction).
+5. **`agent/hero-cta` (`1983ef7`)** — CTA «Проверить утверждение» по макету
+   (белый диск с вырезанной стрелкой, обводка `#fff`, 18px). Готова и лежит
+   отдельной веткой; влить/проверить по команде пользователя (сейчас в `main` её нет).
+6. Then commit (on user instruction).
 
 ## Notes / constraints
 

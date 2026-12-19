@@ -25,6 +25,8 @@ session that has not been told it is the integrator is an **agent**.
 | Branch | Worktree | Port | Note |
 |--------|----------|------|------|
 | `fork/visual-fixes` @ `8cf4e0d` | `…/T/opencode/wt-context5` | 5189 | stale snapshot (19:01), already merged into `main`. **Worktree removed and branch deleted 2026-12-19** — port 5189 free again. |
+| `agent/typewriter-hero` @ `5a1e53e` | `…/T/opencode/wt-context5-typewriter` | 5175 | hero-слоган: печать с кареткой. **Merged into `main` 2026-12-19** — см. `state.md`, раздел «Hero-слоган: печать с кареткой»; работа влита S1. |
+| `agent/hero-cta` @ `1983ef7` | — (в дереве `main`) | — | CTA «Проверить утверждение» по макету (узел `2579:169643`): белый диск с вырезанной стрелкой, обводка `#fff`, 18px. Ветка готова, **в `main` не влита** — вливать по команде пользователя. |
 
 Ports **54621** (`context_landing4`) and **8760** (`synth2`) belong to other
 projects — not this repo.
@@ -313,3 +315,46 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
   on the scoring demo.
 
 _(This log is S2's own; the integrator moves relevant bits into `state.md` on merge.)_
+
+### S3 — hero tagline typewriter
+
+**Branch:** `agent/typewriter-hero` · **Worktree:** `…/T/opencode/wt-context5-typewriter` · **Port:** 5175
+
+- **Task (user, 2026-12-19 ~22:10).** «на "Проверяйте утверждения. Изучайте источники." сделай
+  эффект печати с движением каретки». Scope: the hero tagline only.
+- **Why not pure CSS.** The classic `width: 0 → Nch` + `steps(N)` trick needs one
+  line and a mono metric. Measured (headless CDP, 5175): at **390 px the slogan
+  already wraps to two lines** (`tagLines = 2`), so a width-in-`ch` version would
+  clip on mobile. Went with JS instead.
+- **Implementation.** `index.html`: the slogan wrapped in `.hero__type` holding a
+  hidden `.hero__type-ghost` (identical text + caret, `visibility: hidden`) and an
+  absolutely-positioned `.hero__type-live` that is typed into. The ghost stays in
+  flow, so the paragraph always keeps its **final** size and the field never
+  reflows while characters appear — the caret is a sibling of the typed text, so
+  it rides the growing line and wraps with it. `assets/css/styles.css`: the three
+  `.hero__type*` rules. `assets/js/main.js`: **loop** — types one char per 48 ms
+  after a 320 ms beat, **holds the finished line ~3 s, then erases at the same
+  48 ms**, an empty ~0.9 s beat, and starts again; skipped under
+  `prefers-reduced-motion` (the full slogan is what the HTML already ships, so
+  **script-less / reduced-motion sees the finished line** — no layout work needed).
+- **Checks** (headless CDP, cache off, `tverify.mjs` / `tcycle.mjs` / `treduce.mjs`
+  / `tshot.mjs` in the session tmp dir): **0 console errors**; typing runs `0 → 43`
+  chars, the live caret walks `211 → 739.9 px` (= the static end, `739.9`); the
+  length series over a full cycle is `0→43 → hold ≈3 s → 43→0 → beat → 0→43` (erase
+  ~5 chars / 250 ms = the typing rate); `fieldH`/`fieldY` **constant the whole cycle**
+  (`131.8`/`260.5` @1280, `127`/`401.6` @390) — **no reflow**; 390/360 render **two
+  lines** with the caret wrapping to line 2; `bodyScrollW == clientWidth` (no
+  horizontal overflow); reduced-motion shows the full slogan at once. Screenshots
+  `tw-1280-*.png`, `tw-390-*.png`.
+- **Files:** `index.html`, `assets/css/styles.css`, `assets/js/main.js` — all
+  **hero-tagline only**. **Committed** on the branch as `5a1e53e` (author preset,
+  «герой: слоган печатается посимвольно…»). **Not merged** — left for S1.
+- **Handoff (user: «коммит и го в мейн»).** Merge was **not** performed by S3:
+  `main` had S1's **uncommitted** hero-CTA work in `index.html` / `styles.css`
+  (node `2579:169643`), so `git merge` refuses and forcing it would clobber
+  in-flight edits. Branch is based on `d394058`, i.e. **one commit behind `main`**
+  (`016bf88`, the `.rail` speed) — a plain merge is clean content-wise (different
+  regions), but run it from a clean `main`. User chose «отдать интегратору».
+- **Ports/registry:** port 5175 stays while the branch is unmerged.
+
+_(This log is S3's own; the integrator moves relevant bits into `state.md` on merge.)_

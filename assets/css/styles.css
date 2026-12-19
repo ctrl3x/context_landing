@@ -401,6 +401,22 @@ section { position: relative; overflow: hidden; }
   color: #fff;
 }
 
+/* Typewriter: the real tagline is typed into `.hero__type-live` while the
+   identical, invisible `.hero__type-ghost` keeps the paragraph's final size —
+   so the field never reflows as characters appear (and the text still wraps to
+   two lines at narrow widths, which a CSS width-in-ch effect could not do). */
+.hero__type {
+  position: relative;
+  display: inline-block;
+}
+.hero__type-ghost { visibility: hidden; }
+.hero__type-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
 .caret {
   display: inline-block;
   width: 2px;

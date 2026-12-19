@@ -1,5 +1,6 @@
 /* ============================================================
    КОНТЕКСТ — landing interactions
+   - Hero tagline typewriter (types, holds, erases, repeats; caret rides the edge)
    - Advantage / "how it works" tab switchers
    - Scrollytelling for those two sections (pinned panel, scroll-driven step)
    - Contact form (demo submit)
@@ -145,6 +146,42 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-tabs]"), setupTabs);
+
+  /* ---------- Hero tagline typewriter ----------
+     Types the slogan into the live layer one character at a time, holds the
+     finished line for a beat, then erases it at the same speed and starts over.
+     The caret is a sibling of that text, so it rides along both ways. The full
+     slogan is already in the HTML — it is what a script-less (or reduced-motion)
+     visitor sees, and the invisible ghost keeps the final size so nothing
+     reflows while the line is typed and cleared. */
+  var typewriter = document.querySelector("[data-typewriter]");
+  if (typewriter) {
+    var typewriterReduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!typewriterReduce) {
+      var slogan = typewriter.textContent;
+      var STEP_MS = 48;        /* per character, typing and erasing alike */
+      var START_DELAY = 320;   /* let the hero settle before the first keystroke */
+      var HOLD_MS = 3000;      /* pause on the finished line before erasing */
+      var RESTART_MS = 900;    /* empty beat before typing it again */
+      var typedChars = 0;
+      typewriter.textContent = "";
+      var typeNextChar = function () {
+        typewriter.textContent = slogan.slice(0, ++typedChars);
+        if (typedChars < slogan.length) window.setTimeout(typeNextChar, STEP_MS);
+        else window.setTimeout(erasePrevChar, HOLD_MS);
+      };
+      var erasePrevChar = function () {
+        typewriter.textContent = slogan.slice(0, --typedChars);
+        if (typedChars > 0) window.setTimeout(erasePrevChar, STEP_MS);
+        else window.setTimeout(typeNextChar, RESTART_MS);
+      };
+      /* Wait for the mono webfont first: typing in the fallback face would make
+         the line jump when IBM Plex Mono swaps in mid-word. */
+      var startTyping = function () { window.setTimeout(typeNextChar, START_DELAY); };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(startTyping, startTyping);
+      else startTyping();
+    }
+  }
 
   /* ---------- Scrollytelling (advantages / how it works) ----------
      While a panel is pinned (CSS `.is-scrolly`), the active step follows the
