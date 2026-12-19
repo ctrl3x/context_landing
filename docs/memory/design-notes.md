@@ -54,8 +54,15 @@ are applied to the pinned panel (`.scrolly__panel`, token `--section-bg`), so th
 stay fixed to the visible frame while the section scrolls as a tall runway
 (ADR 0003). The section itself falls back to flat white in that mode.
 
-The design's decorative **dot grid is not reproduced** (it was hidden in the file
-before extraction, so it is not part of the current screens).
+Every tinted screen also carries the design's **decorative dot grid** — a fine
+1px-dot lattice at a **14px** pitch, **white `rgba(255,255,255,.16)`** on the
+grey/dark screens (hero, О нас, footer) and **black `rgba(0,0,0,.06)`** on the
+light ones (Преимущества, Как работает, Вопросы). It is rebuilt as a single tiled
+`radial-gradient` (tokens `--dots-on-dark` / `--dots-on-light`, applied as a
+leading `background` layer), **not** as thousands of dot nodes — the real Figma
+layer is still hidden and reading it back overflows the bridge's 16 MiB limit
+(see `state.md`). The pure-black «Для кого» screen stays flat. Values are a
+reconstruction from the page's earlier build; pitch and opacity are the two knobs.
 
 ### Recurring visual rules
 

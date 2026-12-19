@@ -14,6 +14,7 @@ session that has not been told it is the integrator is an **agent**.
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
 | S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, animations | 19:00 | active |
+| S5 | agent | `agent/dots-background` | `…/T/opencode/wt-context5-dots` | 5175 | `assets/css/styles.css` | 23:00 | active |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -443,4 +444,52 @@ Scope: the hero CTA only. Contact submit (`.btn--outline`) untouched.
   stroke 2, «галочка» ±6.5px). Десктоп `TV - ГЭ` — авторитетен; телефонный кадр
   (`m-0.png`) всё ещё показывает старый вариант: серый диск `#d9d9d9` и обводку
   ~0.55.
+
+### S5 — background dot grid (returned to the page)
+
+**Branch:** `agent/dots-background` · **Worktree:** `…/T/opencode/wt-context5-dots` · **Port:** 5175
+
+Scope: `assets/css/styles.css` only (`index.html` / `main.js` untouched).
+
+- **Task (user, 2026-12-19 ~22:55):** «на фоне раньше были тысячи точек, которые на
+  фигме были скрыты, чтобы не ddos-ить плагин, можешь вернуть на саму заверстанную
+  страницу?» — bring the decorative dot grid back onto the page.
+- **Why Figma can't just hand them over (measured).** The dots layer is still hidden
+  in the file, so every screenshot omits it, and reading it back is exactly the
+  «DDoS» the user means: `get_document` on the current page and `get_node` on a page
+  both **killed the bridge** («wrote more than 16 MiB … without a message boundary»,
+  catalog dropped the `figma-bridge` namespace twice). The individual `TV - …`
+  frames are small and **carry no dot layer** (checked `TV - ГЭ` `2579:158166` and
+  `TV - о нас` `2579:87512` node-by-node — 6 and 5 children, none hidden, none
+  dot-like). So the grid is **reconstructed**, not read.
+- **Спека (reconstruction).** Single tiled `radial-gradient` — one paint for the
+  whole screen instead of thousands of dot nodes: pitch **14px**, dot radius **1px**
+  (`rgba(…) 1px → transparent 1.3px`), **white @16 %** on the grey/dark screens and
+  **black @6 %** on the light ones. Values = the ones the page shipped with before
+  the correction pass removed them (`8cf4e0d`, «dotted texture shared by the tinted
+  sections»); now expressed as two tokens `--dots-on-dark` / `--dots-on-light`, each
+  a **full `background` layer** (image + `0 0 / 14px 14px`), so it drops into any
+  layer list.
+- **Where they land:** `.hero` (dark), `.section--dark` (О нас, dark), and the light
+  screens — `.adv` / `.how` go through their `--section-bg` token, so the dots are on
+  **both** the section and its pinned `.scrolly__panel` (otherwise the sticky panel
+  would hide them while the step is pinned), and `.faq`. Footer gets them via a new
+  `.footer::after` (`::before` is the Ellipse-269 bloom) — dots sit **above** the
+  bloom and below the content (`z-index: 1` children), matching the old stacking.
+  The pure-black «Для кого» screen stays flat (that is how the page shipped before;
+  easy to add if wanted).
+- **Checks (headless CDP, cache off, 0 console errors, screenshots in the session tmp
+  dir):** dots visible on hero / О нас / Преимущества (incl. the pinned panel) /
+  Как работает / Вопросы / footer, **not** on «Для кого»; **no horizontal overflow**
+  (`scrollWidth == clientWidth`) at 1512 / 1280 / 1024 / 900 / 768 / 414 / 390 / 360;
+  mobile 390 renders the same grid.
+- **Note for the integrator:** the values are a reconstruction (the real Figma layer
+  is unreachable without overflowing the bridge). If exact numbers matter, the pitch
+  (`14px`) and opacities are the two knobs — both are single tokens now. The footer's
+  dot layer also changes its column profile vs the no-dot design render on purpose.
+- **Not committed** — left for the integrator on the user's go-ahead.
+- **Превью:** http://localhost:5175
+
+_(This log is S5's own; the integrator moves relevant bits into `state.md` on merge.)_
+
 

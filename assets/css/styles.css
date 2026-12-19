@@ -16,6 +16,16 @@
   --white: #ffffff;
   --line: #d9d9d9;
 
+  /* Decorative background dot grid — the design's dotted texture, rebuilt as a
+     tiled gradient: one paint for the whole screen instead of thousands of dot
+     nodes (reading that Figma layer overflows the bridge's 16 MiB limit, which
+     is exactly why it was hidden there). Pitch 14px, 1px dots — white @16 % on
+     the grey / dark screens, black @6 % on the light ones. Each token is a full
+     `background` layer (image + position/size), so it drops straight into a
+     layer list. */
+  --dots-on-dark: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.3px) 0 0 / 14px 14px;
+  --dots-on-light: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1.3px) 0 0 / 14px 14px;
+
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: "Arsenal", Georgia, "Times New Roman", serif;
   --bracket: "Roboto Mono", ui-monospace, monospace;
@@ -155,6 +165,7 @@ section { position: relative; overflow: hidden; }
 .section--dark {
   color: var(--white);
   background:
+    var(--dots-on-dark),
     radial-gradient(38% 46% at 16% 55%, rgba(255, 255, 255, 0.23), rgba(255, 255, 255, 0) 72%),
     radial-gradient(30% 52% at 98% 34%, rgba(252, 96, 48, 0.20), rgba(252, 96, 48, 0) 72%),
     radial-gradient(26% 34% at 4% 94%, rgba(252, 96, 48, 0.12), rgba(252, 96, 48, 0) 74%),
@@ -164,6 +175,7 @@ section { position: relative; overflow: hidden; }
 /* advantages: white base with a whisper of grey */
 .adv.section--light {
   --section-bg:
+    var(--dots-on-light),
     radial-gradient(34% 46% at 4% 98%, rgba(125, 129, 138, 0.08), rgba(125, 129, 138, 0) 72%),
     var(--white);
   background: var(--section-bg);
@@ -172,6 +184,7 @@ section { position: relative; overflow: hidden; }
 /* how it works: white base, light grey wash upper area + faint warm bloom bottom */
 .how.section--light {
   --section-bg:
+    var(--dots-on-light),
     radial-gradient(80% 58% at 52% 30%, rgba(125, 129, 138, 0.14), rgba(125, 129, 138, 0) 100%),
     radial-gradient(22% 28% at 27% 100%, rgba(252, 96, 48, 0.12), rgba(252, 96, 48, 0) 72%),
     var(--white);
@@ -180,7 +193,7 @@ section { position: relative; overflow: hidden; }
 
 /* faq: plain white (the design covers this screen with a white rectangle) */
 .faq.section--light {
-  background: var(--white);
+  background: var(--dots-on-light), var(--white);
 }
 
 /* each of these reads as its own full "screen": fills the viewport height and
@@ -367,6 +380,7 @@ section { position: relative; overflow: hidden; }
   padding-bottom: clamp(24px, 7vh, 64px);
   color: #fff;
   background:
+    var(--dots-on-dark),
     radial-gradient(24% 28% at 16% 62%, rgba(252, 96, 48, 0.10), rgba(252, 96, 48, 0) 76%),
     radial-gradient(24% 28% at 88% 64%, rgba(252, 96, 48, 0.16), rgba(252, 96, 48, 0) 76%),
     radial-gradient(34% 54% at 15% 42%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 80%),
@@ -971,6 +985,17 @@ section { position: relative; overflow: hidden; }
     rgba(253, 61, 1, 0.5));
   opacity: 0.5;
   filter: blur(clamp(14px, 2.53vw, 32.4px));
+  pointer-events: none;
+}
+
+/* the dotted texture rides *above* the bloom (`::before`), and below the content
+   (its children carry z-index 1) — same stacking as the other screens */
+.footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--dots-on-dark);
   pointer-events: none;
 }
 

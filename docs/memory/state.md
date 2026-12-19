@@ -451,8 +451,37 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
     горизонтального переполнения нет, 0 ошибок.
   - Скриншоты `rest.png` (покой) и `middrag.png` (диск проезжает подпись) в tmp.
 - **Файлы:** `index.html`, `assets/css/styles.css`, `assets/js/main.js` (все три
-  за мной, S1). **Не закоммичено** — по правилам репозитория коммит только по
-  прямой просьбе пользователя.
+  за мной, S1). **Закоммичено** — `c1bc000` («герой: CTA … свайп "сдвинь, чтобы
+  начать"»), 2026-12-19 ~22:56.
+
+### Фоновая сетка точек вернулась (2026-12-19, ветка `agent/dots-background`, влито S5)
+
+- **Задача (user):** «на фоне раньше были тысячи точек, которые на фигме были скрыты,
+  чтобы не ddos-ить плагин, можешь вернуть на саму заверстанную страницу?»
+- **Почему не из макета.** Слой с точками в Figma так и **скрыт**, поэтому скриншоты
+  его не показывают, а прочитать его нельзя: `get_document` по странице и `get_node`
+  по странице **дважды уронили мост** («больше 16 МиБ без границы сообщения»). В
+  отдельных кадрах `TV - ГЭ` / `TV - о нас` слоя с точками нет. Значит — сетка
+  **реконструкция**, а не измерение.
+- **Как сделано** (`assets/css/styles.css`, только он): одна тайловая
+  `radial-gradient` — **один paint** на весь экран вместо тысяч узлов. Токены
+  `--dots-on-dark` / `--dots-on-light` — полный слой `background` (image + `0 0 /
+  14px 14px`): шаг **14px**, точка r=1px, **white 16 %** на серых/тёмных экранах,
+  **black 6 %** на светлых. Значения — из прежней вёрстки (убраны в `8cf4e0d`).
+- **Куда легли:** `.hero`, `.section--dark` (О нас), светлые экраны через
+  `--section-bg` (`.adv`, `.how`) — то есть и на секции, и на **pinned-панели**
+  (иначе sticky-панель их закрывала бы), `.faq`, и футер — новым `.footer::after`
+  (`::before` занят бликом Ellipse 269), точки над бликом и под контентом. Чёрный
+  «Для кого» остаётся плоским (как было).
+- **Проверка** (headless CDP, кэш off, **0 ошибок консоли**): точки видны на
+  hero / О нас / Преимущества (в т.ч. на панели) / Как работает / Вопросы / футере и
+  нет на «Для кого»; **горизонтального переполнения нет** (`scrollWidth ==
+  clientWidth`) на 1512 / 1280 / 1024 / 900 / 768 / 414 / 390 / 360; на 390 сетка та
+  же. Скриншоты в tmp сессии.
+- **Токены/оговорки** — в `design-notes.md` («Color tokens»); шаг и прозрачность —
+  две ручки, если понадобится точное совпадение с макетом.
+- **Файлы:** `assets/css/styles.css`. **Мерж:** ветка `agent/dots-background` влита
+  в `main`; worktree снят, порт **5175** освобождён.
 
 ## Next (suggested)
 
@@ -477,10 +506,13 @@ active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
   `sessions.md`, not memory; close with one line, e.g. «Превью:
   http://localhost:5173». See AGENTS.md → «Port reminder (mandatory)».
 - No build step; opens as a static file.
-- The Figma **decorative dots are now hidden**, so per-section `get_node` reads
-  come back small (hero ≈ 23 KB). Reading the **whole `Desktop` frame is still
-  ~11.6 MB** and will trip the 16 MiB bridge limit — keep to individual
-  `TV - …` frames and `save_screenshots`.
+- The Figma **decorative dots are still hidden**, so per-section `get_node` reads
+  come back small (hero ≈ 23 KB) — and the page now **reconstructs** the grid in CSS
+  instead of reading it (see «Фоновая сетка точек вернулась»). Reading the **whole
+  `Desktop` frame is still ~11.6 MB**, and reading a **whole page** is worse: both
+  `get_document` and `get_node({nodeId: <page>})` now **kill the bridge** («wrote more
+  than 16 MiB … without a message boundary»). Keep to individual `TV - …` frames and
+  `save_screenshots`.
 - The **footer is `TV - footer` = `2579:81803`**, nested inside
   **`TV - вопросы` (`2579:68357`)** — it is *not* a child of the desktop frame
   `2579:4658`, so search there first when it «disappears». Its three social icons
