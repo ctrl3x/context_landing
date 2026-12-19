@@ -106,6 +106,31 @@ before extraction, so it is not part of the current screens).
 7. **Footer** — links strip `[ О нас ] • [ Преимущества продукта ] • …`,
    social icons (Telegram, VK, sparkle), giant `[КОНТЕКСТ]` wordmark.
 
+### Footer measurements (`TV - footer` = `2579:81803`)
+
+The footer is **not** a child of the desktop frame `2579:4658`; it lives inside
+**`TV - вопросы`** (`2579:68357`) as `2579:81803`, 1280×350.
+
+| Token | Design value |
+|-------|--------------|
+| Frame | 1280×350, base fill `--grey` `#7d818a` |
+| Content box | **82px** each side (links `[` ink at x=82; socials right edge 1198) — narrower than the page's 60px `--pad-x` |
+| Top padding | ≈50px (from frame top to the socials/links row) |
+| Links strip | IBM Plex Mono, `[ … ]` in brackets, `•` dot separators, no background fill (`2579:87391` has no fills) |
+| Socials | three **50×50** shapes, top y=50, **30px** gap, right edge x=1198 |
+| Wordmark | `[КОНТЕКСТ]` mono, brackets slightly smaller (`0.887em`) |
+| Bloom | `Ellipse 269` (`2579:81804`): **1153×709** ellipse, local x=63 y=33, centred at 50 % / 110.6 %, vertical gradient `#7d818a` → `#ffffff` at **33.17 %** → `#fd3d01`, fill opacity 50 %, layer blur **64.8px** |
+
+**Social glyphs** are the exact Figma vectors — white shapes whose glyph is a
+**cut-out** (the background shows through), *not* an opaque tile with a drawn
+mark. Source nodes: Telegram `2579:87389`, VK `2579:87387` (monogram ligature),
+sparkle `2579:87384` (`Exclude` boolean). Exported with
+`figma-bridge.get_screenshot({ format: "SVG" })`.
+
+> The mobile frame's footer (`m-6.png`) uses an **older** icon set — an opaque
+> white tile with a drawn dark glyph (VK as text). The desktop `TV - footer` is
+> authoritative.
+
 ## Assets exported from Figma
 
 Illustrations are exported as PNG (2×) into `assets/img/`:

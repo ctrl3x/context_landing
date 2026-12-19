@@ -877,16 +877,39 @@ section { position: relative; overflow: hidden; }
 .footer {
   position: relative;
   overflow: hidden;
-  padding-top: clamp(40px, 5vw, 68px);
+  padding-top: clamp(30px, 3.9vw, 50px);
   color: #fff;
-  /* design: even grey #7d818a with a soft light bloom low in the centre
-     (Ellipse 269 — grey→white→warm, only at ~50 % opacity), no pink wash */
-  background:
-    radial-gradient(70% 150% at 50% 110%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.13) 55%, rgba(255, 255, 255, 0) 100%),
-    var(--grey);
+  background: var(--grey);
 }
 
+/* design: Ellipse 269 — a 1153×709 ellipse (90 % × 203 % of the footer) centred
+   at 50 % / 110.6 %, filled with a vertical grey → white (33 %) → #fd3d01
+   gradient at 50 % opacity, blurred by 64.8 px. It is the warm bloom rising
+   from the lower centre; the top third of the footer stays flat grey. */
+.footer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 110.6%;
+  width: 90.1%;
+  height: 202.6%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(to bottom,
+    rgba(125, 129, 138, 0.6),
+    rgba(255, 255, 255, 0.5) 33.17%,
+    rgba(253, 61, 1, 0.5));
+  opacity: 0.5;
+  filter: blur(clamp(14px, 2.53vw, 32.4px));
+  pointer-events: none;
+}
+
+/* the footer content sits on a slightly narrower box than the page (design: 82px) */
+.footer .wrap { padding-inline: clamp(20px, 6.4vw, 82px); }
+
 .footer__top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -898,6 +921,11 @@ section { position: relative; overflow: hidden; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  margin-left: -8px;
+  /* optical lift: the mono brackets sit ~4px low in their em box, so nudge the
+     strip up to keep its ink centred with the 50px social buttons (design) */
+  position: relative;
+  top: -4px;
 }
 .footer__links li { display: flex; align-items: center; }
 .footer__links li + li::before {
@@ -914,7 +942,7 @@ section { position: relative; overflow: hidden; }
   align-items: center;
   height: 28px;
   padding: 0 8px;
-  background: var(--grey);
+  background: transparent;
   color: #fff;
   font-family: var(--mono);
   font-size: 12px;
@@ -922,27 +950,20 @@ section { position: relative; overflow: hidden; }
   text-decoration: none;
   transition: background 0.2s;
 }
-.footer__links a:hover { background: var(--grey-2); }
+.footer__links a:hover { background: rgba(255, 255, 255, 0.14); }
 .footer__links .brk { font-size: 20px; line-height: 1; color: #fff; }
 
-.footer__socials { display: flex; gap: 18px; }
+.footer__socials { display: flex; align-items: center; gap: 30px; }
 .social {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 50px;
   height: 50px;
-  background: #fff;
-  color: #6f737c;
-  font-family: var(--mono);
-  font-size: 17px;
-  font-weight: 600;
+  color: #fff;
   text-decoration: none;
-  transition: transform 0.2s;
+  transition: transform 0.2s, opacity 0.2s;
 }
-.social--round { border-radius: 50%; }
-.social--squircle { border-radius: 16px; font-weight: 700; color: #000; }
-.social:hover { transform: translateY(-2px); }
+.social svg { display: block; width: 100%; height: 100%; }
+.social:hover { transform: translateY(-2px); opacity: 0.85; }
 
 .footer__wordmark {
   position: relative;
@@ -950,10 +971,12 @@ section { position: relative; overflow: hidden; }
   display: flex;
   align-items: baseline;
   justify-content: center;
-  padding: clamp(26px, 3.6vw, 52px) 0 clamp(6px, 1.4vw, 18px);
+  /* 0.17em left pad cancels the trailing letter-space so the wordmark is
+     optically centred (matches the design) */
+  padding: clamp(26px, 4.1vw, 52px) 0 clamp(10px, 3.6vw, 46px) 0.17em;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: min(12.25vw, 160px);
+  font-size: min(12.42vw, 162px);
   line-height: 0.92;
   letter-spacing: 0.17em;
   text-transform: uppercase;
