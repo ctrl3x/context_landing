@@ -1,8 +1,10 @@
 /* ============================================================
    КОНТЕКСТ — landing interactions
    - Advantage / "how it works" tab switchers
+   - Scrollytelling for those two sections (pinned panel, scroll-driven step)
    - Contact form (demo submit)
-   All progressive: the first tab's content is already in the HTML.
+   All progressive: the first tab's content is already in the HTML, and the
+   pinned layout is only switched on when the script runs.
    ============================================================ */
 (function () {
   "use strict";
@@ -69,16 +71,18 @@
   function setupTabs(root) {
     var key = root.getAttribute("data-tabs");
     var items = DATA[key];
-    if (!items) return;
+    if (!items) return null;
 
     var buttons = Array.prototype.slice.call(root.querySelectorAll(".tab"));
     var media = root.querySelector("[data-media]");
     var text = root.querySelector("[data-text]");
     var isSteps = key === "how";
+    var current = -1;
 
     function activate(index) {
       var item = items[index];
-      if (!item) return;
+      if (!item || index === current) return;
+      current = index;
 
       buttons.forEach(function (btn, i) {
         var on = i === index;
@@ -100,8 +104,22 @@
       }
     }
 
+    /* The scrollytelling layer installs `jump` while a panel is pinned: a
+       step click then moves the page onto that step, which is what keeps the
+       highlight and the scroll position in agreement. */
+    var ctrl = {
+      root: root,
+      count: buttons.length,
+      activate: activate,
+      jump: null,
+      select: function (index) {
+        if (ctrl.jump && ctrl.jump(index)) return;
+        activate(index);
+      }
+    };
+
     buttons.forEach(function (btn, i) {
-      btn.addEventListener("click", function () { activate(i); });
+      btn.addEventListener("click", function () { ctrl.select(i); });
       btn.addEventListener("keydown", function (e) {
         var next = null;
         if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % buttons.length;
@@ -109,15 +127,111 @@
         if (next !== null) {
           e.preventDefault();
           buttons[next].focus();
-          activate(next);
+          ctrl.select(next);
         }
       });
     });
 
     activate(0);
+    root._tabs = ctrl;
+    return ctrl;
   }
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-tabs]"), setupTabs);
+
+  /* ---------- Scrollytelling (advantages / how it works) ----------
+     While a panel is pinned (CSS `.is-scrolly`), the active step follows the
+     scroll position. Switched on only where the pinned card fits the viewport
+     and motion is welcome; everywhere else the tabs keep working as before. */
+  var motionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var panels = Array.prototype.map.call(
+    document.querySelectorAll(".scrolly__panel"),
+    function (panel) {
+      var section = panel.parentElement;
+      var card = panel.querySelector("[data-tabs]");
+      if (!section || !card || !card._tabs) return null;
+      section.style.setProperty("--scrolly-steps", card._tabs.count);
+      return { section: section, panel: panel, ctrl: card._tabs, steps: card._tabs.count, on: false };
+    }
+  ).filter(Boolean);
+
+  if (panels.length) {
+    /* Height the pinned panel would need. Measured with the pinned layout
+       applied, so the smaller pinned padding (see the stylesheet) is what we
+       compare against the viewport. */
+    var neededHeight = function (p) {
+      var section = p.section;
+      var wasOn = section.classList.contains("is-scrolly");
+      section.classList.add("is-scrolly");
+      var cs = getComputedStyle(p.panel);
+      var h = p.panel.querySelector(".wrap").offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      if (!wasOn) section.classList.remove("is-scrolly");
+      return h;
+    };
+
+    var fits = function (p) { return neededHeight(p) <= window.innerHeight + 1; };
+
+    var makeJump = function (p) {
+      return function (index) {
+        var r = p.section.getBoundingClientRect();
+        var runway = Math.max(1, r.height - window.innerHeight);
+        window.scrollTo({ top: window.scrollY + r.top + ((index + 0.5) / p.steps) * runway, behavior: "smooth" });
+        return true;
+      };
+    };
+
+    var render = function () {
+      for (var i = 0; i < panels.length; i++) {
+        var p = panels[i];
+        if (!p.on) continue;
+        var r = p.section.getBoundingClientRect();
+        var runway = Math.max(1, r.height - window.innerHeight);
+        var progress = Math.min(1, Math.max(0, -r.top / runway));
+        p.ctrl.activate(Math.min(p.steps - 1, Math.floor(progress * p.steps)));
+      }
+    };
+
+    var sync = function () {
+      /* one decision for both sections so they never behave differently */
+      var on = !motionQuery.matches && window.innerWidth >= 900 && panels.every(fits);
+      panels.forEach(function (p) {
+        if (on === p.on) return;
+        p.on = on;
+        p.section.classList.toggle("is-scrolly", on);
+        p.ctrl.jump = on ? makeJump(p) : null;
+      });
+      render();
+    };
+
+    var ticking = false;
+    var onScroll = function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { render(); ticking = false; });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", sync);
+    window.addEventListener("load", sync);
+    if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener("change", sync);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+    sync();
+  }
+
+  /* ---------- Testimonial rails (duplicate cards for a seamless loop) ----------
+     The CSS shifts the track by -33.33% (one of three identical sets), so two
+     extra copies make the marquee loop without a visible seam. */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-marquee]"), function (track) {
+    if (reduceMotion) return; /* keep a single, scrollable list */
+    var originals = Array.prototype.slice.call(track.children);
+    for (var copy = 0; copy < 2; copy++) {
+      originals.forEach(function (node) {
+        var clone = node.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        track.appendChild(clone);
+      });
+    }
+  });
 
   /* ---------- Nav tone (light pill over light sections) ---------- */
   var nav = document.querySelector(".nav");

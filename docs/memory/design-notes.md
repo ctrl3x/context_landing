@@ -34,8 +34,28 @@ chip **14**, section label **12** (brackets 20).
 | `--line` | `#d9d9d9` | FAQ dividers |
 
 Section bases are **flat** fills (hero/about/footer `#7d818a`, advantages/how/faq
-`#ffffff`, testimonials `#000000`), each overlaid with a **14px dot grid** and soft
-radial-gradient "blobs" (orange/white on grey, faint orange/grey on white).
+`#ffffff`, testimonials `#000000`). Each of the tinted screens also carries two or
+three **very soft glows** (the design's large blurred `Ellipse` + `GRADIENT_LINEAR`
+layers: grey → white → orange). They are subtle — a ±30 RGB lightening with a faint
+warm cast, never a saturated orange field. Approximate positions:
+
+| Screen | Glows |
+|--------|-------|
+| Hero | white wash upper-left/right, orange bloom lower-left/right; centre stays flat grey |
+| О нас | white glow left-centre; orange tint along the right edge |
+| Преимущества | essentially flat white (a whisper of grey bottom-left) |
+| Для кого | flat black, no glows |
+| Как работает | light grey wash over the upper area, faint orange bloom bottom-left |
+| Вопросы | flat white |
+| Footer | white glow rising from the lower-centre + a warm band across the very bottom |
+
+On the two scrollytelling screens (`Преимущества`, `Как работает`) these glows
+are applied to the pinned panel (`.scrolly__panel`, token `--section-bg`), so they
+stay fixed to the visible frame while the section scrolls as a tall runway
+(ADR 0003). The section itself falls back to flat white in that mode.
+
+The design's decorative **dot grid is not reproduced** (it was hidden in the file
+before extraction, so it is not part of the current screens).
 
 ### Recurring visual rules
 
@@ -51,7 +71,10 @@ radial-gradient "blobs" (orange/white on grey, faint orange/grey on white).
   1220/1280, footer 1176/1280); letters IBM Plex Mono fs167 with large positive
   tracking, brackets Roboto Mono fs147 (0.88em).
 - **Rating.** Five dots out of five (filled `#7d818a`, empty = grey ring).
-  Filled counts: 5, 3, 5, 5, 3, 5 for the six cards in order.
+  Filled counts for the six cards, in order: **5, 3, 4** (row 1) and
+  **5, 3, 4** (row 2).
+- **Avatar.** 66px circle filled with a `GRADIENT_DIAMOND` (grey → black) dot
+  matrix, exported from Figma to `assets/img/avatar.png` and reused on every card.
 - **Nav pill.** 43px tall, radius 15, dark translucent (`#000` 20 %) on dark
   sections and grey translucent (`#7d818a` ~45 %) on light sections.
 - **Buttons.** Fully-rounded outline pill with a light circle + dark arrow icon.
@@ -68,11 +91,16 @@ radial-gradient "blobs" (orange/white on grey, faint orange/grey on white).
 3. **Преимущества продукта** (`TV - ПРЕИМУЩЕСТВА 1…4`) — 4 interactive items
    (01 одно окно · 02 ии-поиск · 03 скоринг · 04 понятный инструмент), each with
    its own illustration + description. Variants 1–4 differ only by active item.
+   Scrollytelling: the item follows the scroll (ADR 0003).
 4. **Для кого** (`TV - who 2`) — label left, «Что говорят пользователи?» centred +
-   6 testimonial cards (avatar, name, «отзыв», 5-dot rating, quote).
+   6 testimonial cards (avatar, name, «отзыв», 5-dot rating, quote). The design
+   places the cards in **two staggered rows** (row 1 at x=60, row 2 at x=0, cards
+   **452px** wide with a 20px gap) that **bleed off the right edge** — implemented
+   as a two-track **marquee** that slides left.
 5. **Как работает сервис** (`TV - how work service 1…5`) — 5-step interactive
    (01 ввод · 02 поиск · 03 данные · 04 скоринг · 05 вывод), each with
-   illustration + description.
+   illustration + description. Scrollytelling: the step follows the scroll
+   (ADR 0003); the step list doubles as a progress indicator.
 6. **Вопросы** (`TV - вопросы`) — FAQ accordion (5 questions) + contact card
    «Связаться с [контекст]» with a form (Имя, Email, Сообщение, Отправить).
 7. **Footer** — links strip `[ О нас ] • [ Преимущества продукта ] • …`,

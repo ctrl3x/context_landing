@@ -68,7 +68,7 @@
     <!-- ─────────────────────────── ABOUT ─────────────────────────── -->
     <section class="about section--dark" id="about">
       <div class="wrap about__wrap">
-        <span class="label">О нас</span>
+        <span class="label about__label">О нас</span>
         <div class="about__content">
           <h2 class="about__title"><span class="brand">КОНТЕКСТ</span> — быстрый способ проверить научный аргумент</h2>
           <p class="about__subtitle">ИИ-поиск помогает найти исследования, а прозрачный скоринг — понять, на чём основана оценка</p>
@@ -78,41 +78,43 @@
 
     <!-- ──────────────────────── ADVANTAGES ──────────────────────── -->
     <section class="adv section--light" id="advantages">
-      <div class="wrap">
-        <span class="label label--dark">ПРЕИМУЩЕСТВА ПРОДУКТА</span>
-        <h2 class="h2 h2--sm">Научные данные, оценка доказательств и <span class="brand">КОНТЕКСТ</span></h2>
-        <p class="lead">Сервис объединяет ИИ-поиск и прозрачную оценку доказательств, чтобы помочь разобраться, что стоит за громким утверждением</p>
+      <div class="scrolly__panel">
+        <div class="wrap">
+          <span class="label label--dark">ПРЕИМУЩЕСТВА ПРОДУКТА</span>
+          <h2 class="h2 h2--sm">Научные данные, оценка доказательств и <span class="brand">КОНТЕКСТ</span></h2>
+          <p class="lead">Сервис объединяет ИИ-поиск и прозрачную оценку доказательств, чтобы помочь разобраться, что стоит за громким утверждением</p>
 
-        <div class="card card--adv" data-tabs="adv">
-          <div class="card__media">
-            <img class="card__img" data-media src="assets/img/adv-1.png" width="200" height="200" alt="Одно окно для проверки" />
-          </div>
+          <div class="card card--adv" data-tabs="adv">
+            <div class="card__media">
+              <img class="card__img" data-media src="assets/img/adv-1.png" width="200" height="200" alt="Одно окно для проверки" />
+            </div>
 
-          <ul class="card__list" role="tablist" aria-label="Преимущества продукта">
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="true" class="tab is-active" data-tab="0">
-                <span class="tab__num">01/</span><span class="tab__label">одно окно для проверки</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab" data-tab="1">
-                <span class="tab__num">02/</span><span class="tab__label">ии-поиск</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab" data-tab="2">
-                <span class="tab__num">03/</span><span class="tab__label">скоринг</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab" data-tab="3">
-                <span class="tab__num">04/</span><span class="tab__label">понятный инструмент</span>
-              </button>
-            </li>
-          </ul>
+            <ul class="card__list" role="tablist" aria-label="Преимущества продукта">
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="true" class="tab is-active" data-tab="0">
+                  <span class="tab__num">01/</span><span class="tab__label">одно окно для проверки</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab" data-tab="1">
+                  <span class="tab__num">02/</span><span class="tab__label">ии-поиск</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab" data-tab="2">
+                  <span class="tab__num">03/</span><span class="tab__label">скоринг</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab" data-tab="3">
+                  <span class="tab__num">04/</span><span class="tab__label">понятный инструмент</span>
+                </button>
+              </li>
+            </ul>
 
-          <div class="card__text" role="tabpanel" data-text>
-            <p data-desc>Вставьте новость, цитату, статистику или громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и подготовит результат проверки.</p>
+            <div class="card__text" role="tabpanel" data-text>
+              <p data-desc>Вставьте новость, цитату, статистику или громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и подготовит результат проверки.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -126,11 +128,13 @@
           <h2 class="h2 h2--center">Что говорят пользователи?</h2>
           <p class="lead lead--center lead--dim">Отзывы собраны в ходе закрытого бета-тестирования</p>
         </div>
+      </div>
 
-        <ul class="who__grid">
+      <div class="who__rails">
+        <ul class="rail rail--a" data-marquee aria-label="Отзывы пользователей">
           <li class="quote-card">
             <div class="quote-card__head">
-              <span class="avatar" aria-hidden="true"></span>
+              <img class="avatar" src="assets/img/avatar.png" width="66" height="66" alt="" />
               <div class="quote-card__meta">
                 <p class="quote-card__name">Читатель медиа</p>
                 <p class="quote-card__kind">отзыв</p>
@@ -144,7 +148,7 @@
 
           <li class="quote-card">
             <div class="quote-card__head">
-              <span class="avatar" aria-hidden="true"></span>
+              <img class="avatar" src="assets/img/avatar.png" width="66" height="66" alt="" />
               <div class="quote-card__meta">
                 <p class="quote-card__name">Школьник</p>
                 <p class="quote-card__kind">отзыв</p>
@@ -158,21 +162,23 @@
 
           <li class="quote-card">
             <div class="quote-card__head">
-              <span class="avatar" aria-hidden="true"></span>
+              <img class="avatar" src="assets/img/avatar.png" width="66" height="66" alt="" />
               <div class="quote-card__meta">
                 <p class="quote-card__name">Блогер</p>
                 <p class="quote-card__kind">отзыв</p>
               </div>
-              <div class="rating" role="img" aria-label="Оценка 5 из 5">
-                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span>
+              <div class="rating" role="img" aria-label="Оценка 4 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot"></span>
               </div>
             </div>
             <p class="quote-card__text">« Мне нужен надёжный источник, чтобы не потерять доверие аудитории »</p>
           </li>
+        </ul>
 
+        <ul class="rail rail--b" data-marquee aria-label="Отзывы пользователей">
           <li class="quote-card">
             <div class="quote-card__head">
-              <span class="avatar" aria-hidden="true"></span>
+              <img class="avatar" src="assets/img/avatar.png" width="66" height="66" alt="" />
               <div class="quote-card__meta">
                 <p class="quote-card__name">Читатель медиа</p>
                 <p class="quote-card__kind">отзыв</p>
@@ -186,7 +192,7 @@
 
           <li class="quote-card">
             <div class="quote-card__head">
-              <span class="avatar" aria-hidden="true"></span>
+              <img class="avatar" src="assets/img/avatar.png" width="66" height="66" alt="" />
               <div class="quote-card__meta">
                 <p class="quote-card__name">Читатель медиа</p>
                 <p class="quote-card__kind">отзыв</p>
@@ -200,13 +206,13 @@
 
           <li class="quote-card">
             <div class="quote-card__head">
-              <span class="avatar" aria-hidden="true"></span>
+              <img class="avatar" src="assets/img/avatar.png" width="66" height="66" alt="" />
               <div class="quote-card__meta">
                 <p class="quote-card__name">Студент</p>
                 <p class="quote-card__kind">отзыв</p>
               </div>
-              <div class="rating" role="img" aria-label="Оценка 5 из 5">
-                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span>
+              <div class="rating" role="img" aria-label="Оценка 4 из 5">
+                <span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot is-on"></span><span class="rating__dot"></span>
               </div>
             </div>
             <p class="quote-card__text">« Громкий заголовок без деталей и без ссылок на первоисточники »</p>
@@ -217,57 +223,59 @@
 
     <!-- ───────────────────────── HOW IT WORKS ───────────────────── -->
     <section class="how section--light" id="how">
-      <div class="wrap">
-        <span class="label label--dark">КАК РАБОТАЕТ СЕРВИС</span>
-        <h2 class="h2">От тезиса<br />к понятному выводу</h2>
-        <p class="lead"><span class="brand">КОНТЕКСТ</span> проверяет научные утверждения в 5 шагов</p>
+      <div class="scrolly__panel">
+        <div class="wrap">
+          <span class="label label--dark">КАК РАБОТАЕТ СЕРВИС</span>
+          <h2 class="h2">От тезиса<br />к понятному выводу</h2>
+          <p class="lead"><span class="brand">КОНТЕКСТ</span> проверяет научные утверждения в 5 шагов</p>
 
-        <div class="card card--how" data-tabs="how">
-          <ul class="card__list card__list--steps" role="tablist" aria-label="Этапы проверки">
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="true" class="tab tab--step is-active" data-tab="0">
-                <span class="tab__num">01/05</span>
-                <span class="tab__check" aria-hidden="true"></span>
-                <span class="tab__label">ввод</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="1">
-                <span class="tab__num">02/05</span>
-                <span class="tab__check" aria-hidden="true"></span>
-                <span class="tab__label">поиск</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="2">
-                <span class="tab__num">03/05</span>
-                <span class="tab__check" aria-hidden="true"></span>
-                <span class="tab__label">данные</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="3">
-                <span class="tab__num">04/05</span>
-                <span class="tab__check" aria-hidden="true"></span>
-                <span class="tab__label">скоринг</span>
-              </button>
-            </li>
-            <li role="presentation">
-              <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="4">
-                <span class="tab__num">05/05</span>
-                <span class="tab__check" aria-hidden="true"></span>
-                <span class="tab__label">вывод</span>
-              </button>
-            </li>
-          </ul>
+          <div class="card card--how" data-tabs="how">
+            <ul class="card__list card__list--steps" role="tablist" aria-label="Этапы проверки">
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="true" class="tab tab--step is-active" data-tab="0">
+                  <span class="tab__num">01/05</span>
+                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__label">ввод</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="1">
+                  <span class="tab__num">02/05</span>
+                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__label">поиск</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="2">
+                  <span class="tab__num">03/05</span>
+                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__label">данные</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="3">
+                  <span class="tab__num">04/05</span>
+                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__label">скоринг</span>
+                </button>
+              </li>
+              <li role="presentation">
+                <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="4">
+                  <span class="tab__num">05/05</span>
+                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__label">вывод</span>
+                </button>
+              </li>
+            </ul>
 
-          <div class="card__media card__media--how">
-            <img class="card__img" data-media src="assets/img/step-1.png" width="256" height="256" alt="Ввод тезиса" />
-          </div>
+            <div class="card__media card__media--how">
+              <img class="card__img" data-media src="assets/img/step-1.png" width="256" height="256" alt="Ввод тезиса" />
+            </div>
 
-          <div class="card__text" role="tabpanel" data-text>
-            <p data-desc>Добавьте новость, цитату, статистику или научное утверждение, которое хотите проверить.</p>
-            <p data-desc2>Сервис принимает тезис в свободной форме и использует его как основу для поиска.</p>
+            <div class="card__text" role="tabpanel" data-text>
+              <p data-desc>Добавьте новость, цитату, статистику или научное утверждение, которое хотите проверить.</p>
+              <p data-desc2>Сервис принимает тезис в свободной форме и использует его как основу для поиска.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -335,7 +343,7 @@
           <aside class="contact" id="contacts">
             <h3 class="contact__title">Связаться с<br /><span class="brand">КОНТЕКСТ</span></h3>
             <div class="contact__card">
-              <p class="contact__lead">Вопросы, предложения<br />и заявки на бета-тест</p>
+              <p class="contact__lead">Вопросы, предложения и заявки на бета-тест</p>
               <p class="contact__note">Мы отвечаем лично и используем контакт только для связи.</p>
               <form class="contact__form" novalidate>
                 <label class="field">
@@ -350,7 +358,7 @@
                   <span class="sr-only">Сообщение</span>
                   <textarea name="message" rows="1" placeholder="Сообщение"></textarea>
                 </label>
-                <button type="submit" class="btn btn--outline">
+                <button type="submit" class="btn btn--outline contact__submit">
                   <span class="btn__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
                   </span>
@@ -369,25 +377,25 @@
   <footer class="footer">
     <div class="wrap footer__top">
       <ul class="footer__links">
-        <li><a href="#about">[ О нас ]</a></li>
-        <li><a href="#advantages">[ Преимущества продукта ]</a></li>
-        <li><a href="#audience">[ для кого ]</a></li>
-        <li><a href="#how">[ Как работает сервис ]</a></li>
-        <li><a href="#faq">[ Вопросы ]</a></li>
+        <li><a href="#about"><span class="brk">[</span> О нас <span class="brk">]</span></a></li>
+        <li><a href="#advantages"><span class="brk">[</span> ПРЕИМУЩЕСТВА ПРОДУКТА <span class="brk">]</span></a></li>
+        <li><a href="#audience"><span class="brk">[</span> для кого <span class="brk">]</span></a></li>
+        <li><a href="#how"><span class="brk">[</span> КАК РАБОТАЕТ СЕРВИС <span class="brk">]</span></a></li>
+        <li><a href="#faq"><span class="brk">[</span> ВОПРОСЫ <span class="brk">]</span></a></li>
       </ul>
 
       <ul class="footer__socials">
         <li>
-          <a class="social" href="#" aria-label="Телеграм">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 4 2.7 11.2c-.9.3-.9 1.5.1 1.8l4.5 1.4 1.7 5.1c.3.9 1.4 1 1.9.2l2.4-3.3 4.7 3.5c.7.5 1.7.1 1.9-.8L22.8 5c.2-.9-.8-1.7-1.8-1.3Z" fill="currentColor"/><path d="m9 14 8-7-6 8v3.5" fill="none" stroke="#0d0d0d" stroke-width="1.2" opacity=".55"/></svg>
+          <a class="social social--round" href="#" aria-label="Телеграм">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 4 2.7 11.2c-.9.3-.9 1.5.1 1.8l4.5 1.4 1.7 5.1c.3.9 1.4 1 1.9.2l2.4-3.3 4.7 3.5c.7.5 1.7.1 1.9-.8L22.8 5c.2-.9-.8-1.7-1.8-1.3Z" fill="currentColor"/></svg>
           </a>
         </li>
         <li>
-          <a class="social social--vk" href="#" aria-label="ВКонтакте">VK</a>
+          <a class="social social--squircle" href="#" aria-label="ВКонтакте">VK</a>
         </li>
         <li>
-          <a class="social" href="#" aria-label="Контекст">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" fill="currentColor"/></svg>
+          <a class="social social--squircle" href="#" aria-label="Контекст">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" fill="currentColor"/></svg>
           </a>
         </li>
       </ul>

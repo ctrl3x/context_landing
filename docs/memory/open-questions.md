@@ -15,8 +15,9 @@ are answered; move lasting answers into `design-notes.md` or an ADR.
 | 8 | Form destination (email / CRM / backend) | ⚪ open | Form is a client-side demo (no network). Where should submissions go? |
 | 9 | Hosting target (GitHub Pages / Netlify / other) | ⚪ open | — |
 | 10 | Offline fonts | ⚪ open | Self-host the webfonts instead of Google Fonts CDN? |
-| 11 | Testimonial grid width | 🟡 assumption | In the design each card is **452px** and three columns overflow the 1280 frame (bleed off the right edge). The build fits 3 columns inside the viewport (~373px cards) instead of bleeding. Confirm this adaptation. |
+| 11 | Testimonial grid width | ✅ resolved | Cards are **452px** and bleed off the right edge. Implemented as a two-track **marquee** (row 1 offset +60px, row 2 +0) that slides left, matching the design's staggered rows and the request that the reviews «ездят». |
 | 12 | Low-contrast label / nav text | 🟡 assumption | The design renders white text on a light-grey block (`#7d818a` ≈52 %) for section labels and on the light nav pill — roughly 2:1 contrast (fails WCAG AA). Kept faithful to the design; say the word and it can be darkened. |
 | 13 | Hero divider line | ✅ resolved | The thin rule above the wordmark (`#9d9fa6`) is part of the design and is implemented. |
+| 14 | Scrollytelling feel & thresholds | 🟡 assumption | «Преимущества»/«Как работает» advance with the scroll (ADR 0003). Step length (80svh) and the enable rule (≥ 1000px wide, both cards fit, no reduced-motion) are our defaults — confirm on real hardware. |
 
 Legend: 🔴 blocked · 🟡 assumption · ⚪ open · ✅ resolved
