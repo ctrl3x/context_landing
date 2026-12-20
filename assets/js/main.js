@@ -549,6 +549,41 @@
     updateTone();
   }
 
+  /* ---------- Mobile nav: burger menu (≤780px) ---------- */
+  if (nav) {
+    var burger = nav.querySelector(".nav__burger");
+    var links = nav.querySelector(".nav__links");
+    if (burger && links) {
+      var setOpen = function (open) {
+        nav.classList.toggle("is-open", open);
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      burger.addEventListener("click", function () {
+        setOpen(!nav.classList.contains("is-open"));
+      });
+      /* Pick a link → close the panel (the anchor glide runs as usual). */
+      links.addEventListener("click", function (e) {
+        if (e.target.closest("a")) setOpen(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+          setOpen(false);
+          burger.focus();
+        }
+      });
+      document.addEventListener("click", function (e) {
+        if (nav.classList.contains("is-open") && !nav.contains(e.target)) setOpen(false);
+      });
+      /* Back to the desktop link row → drop the open state. */
+      var wide = window.matchMedia && window.matchMedia("(min-width: 781px)");
+      if (wide) {
+        var onWide = function (e) { if (e.matches) setOpen(false); };
+        if (wide.addEventListener) wide.addEventListener("change", onWide);
+        else if (wide.addListener) wide.addListener(onWide);
+      }
+    }
+  }
+
   /* ---------- Contact form (demo) ---------- */
   var form = document.querySelector(".contact__form");
   if (form) {
