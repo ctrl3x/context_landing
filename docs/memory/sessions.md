@@ -13,7 +13,7 @@ session that has not been told it is the integrator is an **agent**.
 | Session | Role | Branch | Worktree | Port | Owns | Since | Status |
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
-| S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, `assets/js/tile-anim.js` + `tiles-data.js`, animations | 20:40 | 7 простых влиты; adv-3, step-3, правка интро «поиск» и step-4 (`A7·B5`) готовы в ветке (не закоммичено) — ждут мержа. Все 9 плиток анимированы |
+| S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, `assets/js/tile-anim.js` + `tiles-data.js`, animations | 21:10 | **готово к мержу, отдано интегратору** — `agent/anim-demo` @ `bcb27aa` (+ `session`-коммит реестра): adv-3, step-3, правка интро «поиск», step-4 `A7·B5`, ADR 0006. Все 9 плиток анимированы, статичных нет |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -27,6 +27,25 @@ session that has not been told it is the integrator is an **agent**.
 > rebased onto the then-current `main` (25 commits behind) and re-verified there.
 > S2's worktree/branch are **kept** for the follow-up (adv-3 scout/counter and the
 > step-3 planet), so port **5174** stays taken.
+
+> **Передача S2 → S1 (интегратору), 2026-12-20.** Ветка `agent/anim-demo`
+> (worktree `…/T/opencode/wt-context5-anim-demo`, порт **5174**) готова к мержу.
+> Коммиты поверх `844c943`: `bcb27aa` «плитки: adv-3, step-3, правка интро
+> «поиск» и step-4 (A7·B5)» + этот коммит с реестром. **Ветка отстала от `main`
+> на 0 коммитов** (`git rev-list --left-right --count main...agent/anim-demo` =
+> `0 1` на момент передачи) — конфликтов не ждём, но перепроверьте ребейз.
+> Что вливается: `assets/js/tile-anim.js`, `assets/js/tiles-data.js`,
+> `docs/decisions/0006-dot-matrix-tile-animations.md`, `demo/step4.html`
+> (новая демо-страница), лог/реестр в этом файле. `index.html`, `styles.css`,
+> `main.js` **не тронуты** — интеграционные правки, если нужны, за S1.
+> Перед мержем: `node --check assets/js/tile-anim.js` и прогон по чек-листу из
+> лога S2 (`verify-step4-full.mjs`: десктоп / 390 / `file://` /
+> reduced-motion — 0 ошибок). После мержа — сложить лог S2 в `state.md`,
+> добавить строку про ADR 0006 в `docs/decisions/README.md`, обновить таблицу
+> пар `A·B` в `state.md` (step-4 → `A7·B5`, статичных больше нет) и решить
+> судьбу ворктри/порта 5174 (S2 готов снять — отдельной задачи в ветке нет).
+> Превью для проверки: **http://localhost:5174** (главная) и
+> **http://localhost:5174/demo/step4.html** (выбор вариантов step-4).
 
 ## Retired / other
 
@@ -522,7 +541,8 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
   0 ошибок консоли, переполнения нет. Кадры: `tileshots/s2j-*.png`.
 
 - **Демо для последней «статичной» плитки — step-4 «скоринг результата»
-  (2026-12-20).** step-4 в проде пока `A0·B0` (без анимации) — ему собрана
+  (2026-12-20).** step-4 в проде был тогда `A0·B0` (без анимации), поэтому ему и
+  собрана
   отдельная страница **`demo/step4.html`** (по образцу `step3.html`/`tiles.html`,
   самодостаточная, открывается и как `file://`). Плитка 1136 точек = 900 сетки +
   236 узора; узор делится на **кольцо** (крупные точки дальше ≈42 от центра, 216)
@@ -569,6 +589,15 @@ Main page code (`index.html`, `assets/css`, `assets/js`) is **not** touched.
   - **Осталось на потом:** `demo/tiles.html` (каталог) всё ещё держит у step-4
     `A0·B0` и не знает `A7/B5` — унификация демо-страниц на прод-движок
     отдельной задачей.
+
+- **Передача интегратору (2026-12-20, ~21:10).** По слову пользователя
+  «отдавай интегратору» работа закоммичена на ветке (не в `main`): `bcb27aa`
+  — движок, данные, `demo/step4.html`, ADR 0006, лог; плюс следом коммит с
+  реестром (этот абзац). Ветка на момент передачи **не отстаёт от `main`**
+  (`844c943`), расхождение ровно 1 коммит вперёд → мерж быстрый. Сводка и
+  чек-лист для S1 — в блоке «Передача S2 → S1» над таблицей. Ворктри и порт
+  5174 оставлены, чтобы S1/пользователь могли проверить превью; отдельной
+  задачи в ветке нет, так что после мержа ворктри можно снимать.
 
 _(This log is S2's own; the integrator moves relevant bits into `state.md` on merge.)_
 
