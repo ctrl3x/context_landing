@@ -13,7 +13,6 @@ session that has not been told it is the integrator is an **agent**.
 | Session | Role | Branch | Worktree | Port | Owns | Since | Status |
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
-| S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, `assets/js/tile-anim.js` + `tiles-data.js`, animations | 21:10 | **готово к мержу, отдано интегратору** — `agent/anim-demo` @ `bcb27aa` (+ `session`-коммит реестра): adv-3, step-3, правка интро «поиск», step-4 `A7·B5`, ADR 0006. Все 9 плиток анимированы, статичных нет |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -55,6 +54,7 @@ session that has not been told it is the integrator is an **agent**.
 | `agent/typewriter-hero` @ `5a1e53e` | `…/T/opencode/wt-context5-typewriter` | 5175 | hero-слоган: печать с кареткой. **Мерж в `main` — `fa1b360`** (2026-12-19), см. `state.md` → «Hero-слоган: печать с кареткой». Ветка влита и удалена, worktree снят — порт **5175** свободен. |
 | `agent/hero-cta` @ `1983ef7` | `…/T/opencode/wt-context5-hero-cta` | 5176 | CTA «Проверить утверждение» по макету (узел `2579:169643`): белый диск с вырезанной стрелкой, обводка `#fff`, 18px. **Мерж в `main` — `d93ba29`** (2026-12-19), см. `state.md` → «Hero CTA по макету». Ветка влита и удалена, worktree снят — порт **5176** свободен. |
 | `agent/dots-background` @ `c1bc000` | `…/T/opencode/wt-context5-dots` | 5175 | фоновая сетка точек: восстановлена как одна тайловая `radial-gradient` (шаг 14px, white 16 %/black 6 %) на hero / О нас / Преимущества / Как работает / Вопросы / футер — см. `state.md` → «Фоновая сетка точек вернулась». **Мерж в `main` — `edf8ed9`** (2026-12-19). Ветка влита и удалена, worktree снят — порт **5175** свободен. |
+| `agent/anim-demo` @ `6dc6755` | `…/T/opencode/wt-context5-anim-demo` | 5174 | точечные анимации плиток: 7 «простых» влиты ранее (**`e0f1b55`**), спец-плитки **adv-3** `A1·B2`, **step-3** `A1·P4`, **step-4** `A7·B5` + ADR 0006 влиты **`6c3a8ac`** (2026-12-20); все 9 плиток анимированы. Ветка влита и удалена, worktree снят — порт **5174** свободен. |
 
 Ports **54621** (`context_landing4`) and **8760** (`synth2`) belong to other
 projects — not this repo.
@@ -265,6 +265,20 @@ Each session appends to **its own** subsection; never edit another session's.
     CTA 248.4×46, диск 4px, подпись 54px, без переполнения, 0 ошибок. Скриншоты
     `rest.png` / `middrag.png`. Полное описание — `state.md` → «Hero CTA: свайп…».
   - **Не закоммичено** (коммит — только по прямой просьбе).
+- **Влита `agent/anim-demo` (спец-плитки), 2026-12-20 (эта сессия интегратора).**
+  По команде пользователя («влей ветку») влита ветка S2 **`agent/anim-demo`**
+  (`6dc6755`: `bcb27aa` — adv-3 + step-3 + правка интро «поиск» + step-4 `A7·B5`,
+  плюс коммит реестра) — мерж-коммит **`6c3a8ac`**, **конфликтов нет** (ветка
+  отстала от `main` на 0 коммитов).
+  - **Перепроверено на объединённом дереве** (headless CDP, кэш off): `node --check`
+    всех JS; полный прогон `verify-step4-full.mjs` на **5173** + `file://` —
+    **0 ошибок консоли / 0 провалившихся запросов**, вкладки adv/how отдают SVG с
+    ожидаемым числом точек и живыми анимациями, step-4 замирает ровно вне кадра,
+    мобильный **390** без переполнения, `prefers-reduced-motion` → PNG.
+  - **Память:** лог S2 сложен в `state.md` → «Точечные анимации плиток — спец-плитки»,
+    в `docs/decisions/README.md` добавлен **ADR 0006**, таблица пар обновлена
+    (step-4 `A7·B5`, статичных больше нет), «Next» поправлен.
+  - **Уборка:** ветка `agent/anim-demo` удалена, worktree снят, порт **5174** освобождён.
 
 ### S2 — animations
 

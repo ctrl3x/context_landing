@@ -19,3 +19,4 @@ Copy [`template.md`](./template.md) to start a new record.
 | [0003](./0003-scrollytelling-sections.md) | Scrollytelling for advantages / how-it-works | Accepted |
 | [0004](./0004-multi-agent-workflow.md) | Parallel agent sessions: one worktree, one branch, one port | Accepted |
 | [0005](./0005-anchor-landing-offsets.md) | Anchor landing: pinned sections fill the screen | Accepted |
+| [0006](./0006-dot-matrix-tile-animations.md) | Dot-matrix tile animations (engine, variants, fallbacks) | Accepted |
