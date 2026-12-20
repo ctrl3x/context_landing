@@ -83,7 +83,8 @@ reconstruction from the page's earlier build; pitch and opacity are the two knob
 - **Avatar.** 66px circle filled with a `GRADIENT_DIAMOND` (grey → black) dot
   matrix, exported from Figma to `assets/img/avatar.png` and reused on every card.
 - **Nav pill.** 43px tall, radius 15, dark translucent (`#000` 20 %) on dark
-  sections and grey translucent (`#7d818a` ~45 %) on light sections.
+  sections and grey translucent (`#7d818a` ~45 %) on light sections. At **≤780px**
+  the link row folds into a **burger menu** (see `### Mobile nav menu`).
 - **Buttons.** Fully-rounded outline pill. The **hero CTA** (`.btn--pill`) has a
   `#ffffff` 1px hairline and a **white 38px disc whose arrow is a cut-out**
   (background shows through — `2579:169643`); the other outline buttons (e.g.
@@ -134,6 +135,21 @@ reconstruction from the page's earlier build; pitch and opacity are the two knob
 > The desktop `TV - ГЭ` is authoritative; the phone frame (`m-0.png`) still shows
 > the older CTA (grey disc `#d9d9d9`, ~0.55 hairline). Implemented as inline-SVG
 > `circle` + `mask` (`.btn--pill`, `index.html`).
+
+### Mobile nav menu (`TV - ГЭ` phone frame `2579:169658` → `2579:202424`)
+
+| Token | Design value |
+|-------|--------------|
+| Node | `2579:202424` («menu» inside the phone frame) — **collapsed** state only |
+| Pill | **114×43**, radius **15**, fill `#7d818a` **60 %** (grey translucent) |
+| Padding / gap | `0 20px` / gap **21px** |
+| Logo `[ ]` | Roboto Mono 18 (`[` `]` orange), as the desktop pill |
+| Divider | vertical, **27px**, `#fff` |
+| Icon | **2×3 round dots** (d=4; step x **9**, y **7.5**) — *six dots, not a hamburger* |
+| Open panel | **not in Figma** — designed in the pill's language: same fill/border/blur/radius 15, `min-width: 190px`, column of links |
+
+> Implemented at `≤780px` in `.nav__burger` / `.nav__links` (`index.html`,
+> `assets/css/styles.css`, `main.js`). Tone follows the pill (`.nav.is-on-light`).
 
 ### Footer measurements (`TV - footer` = `2579:81803`)
 

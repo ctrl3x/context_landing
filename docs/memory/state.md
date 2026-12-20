@@ -1,6 +1,6 @@
 # State
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 ## Current status
 
@@ -19,10 +19,14 @@ committed as `34ffc86`): the advantage/step cards no longer change height with t
 active step, so nothing shifts when the long `04/` (or `05/`) copy appears.
 
 Since then `main` also carries the hero-slogan typewriter, the hero-CTA swipe, the
-restored background dot grid and — latest — the **animated illustration tiles**:
-seven tiles (`adv-1/2/4`, `step-1/2/4/5`) now render as SVG dot-matrices that play
-the approved intro/idle choreography, with the PNG kept as a fallback. Merged from
-`agent/anim-demo` as **`e0f1b55`**; see `Done` → «Точечные анимации плиток».
+restored background dot grid, the **animated illustration tiles** — now **all nine**
+(`adv-1…4`, `step-1…5`) render as SVG dot-matrices that play the approved
+intro/idle choreography, with the PNG kept as a fallback (merged from
+`agent/anim-demo` as **`e0f1b55`** + **`6c3a8ac`**; see `Done` → «Точечные
+анимации плиток») — and, latest, the **mobile navigation**: at ≤780px the pill's
+link row folds into a burger menu (`[ ] │ 2×3 точки`) with a dropdown panel
+(merged from `agent/mobile-nav` as **`0200984`**; see `Done` → «Мобильная
+навигация»).
 
 ### ⚠️ Two working trees + browser cache (2026-12-19)
 
@@ -550,17 +554,53 @@ the approved intro/idle choreography, with the PNG kept as a fallback. Merged fr
   сектор, цикл 4200 мс). Демо — `demo/step4.html`.
 - **`main.js` не менялся** — у обеих плиток уже стояло поле `tile`; включение плитки —
   одна строка в `CONFIG` (её наличие переключает PNG → SVG).
-- **Проверено интегратором** (headless CDP, кэш off, **0 ошибок консоли / 0
-  провалившихся запросов**): полный прогон `verify-step4-full.mjs` на **объединённом**
-  дереве (http 5173 + `file://`): вкладки adv/how отдают SVG с ожидаемым числом точек и
-  живыми анимациями; step-4 замирает ровно вне кадра; мобильный 390 — без
-  переполнения; `prefers-reduced-motion` — движок выключен, показан PNG. Пиксельные
-  совпадения с макетом (по логу S2): adv-3 vs демо **mean 0.478/255**, step-3 vs
-  `step-3.png` **0.33/255**, качание точки **36.46 px** против `2·R·sin10° = 36.47`.
+- **Проверено интегратором** (headless CDP, кэш off, **0 ошибок консоли**): `node
+  --check` всех JS; своим чеком (`tiles-merged-check.mjs` + `tiles-op.mjs`; полный
+  скрипт S2 `verify-step4-full.mjs` не переиспользован — он целился в снятый ворктри
+  и зависал на своей мобильной секции): движок включён, **9 плиток**; вкладки adv/how
+  отдают SVG с ожидаемым числом точек; **step-4/B5 бежит** (77 точек меняют яркость
+  за 700 мс, Δ до 0.448), **step-3/P4** качает геометрию; step-4 замирает ровно вне
+  кадра; `prefers-reduced-motion` — движок выключен, показан PNG; `file://` — движок
+  включён, 9 плиток. Пиксельные совпадения с макетом (по логу S2): adv-3 vs демо
+  **mean 0.478/255**, step-3 vs `step-3.png` **0.33/255**, качание точки
+  **36.46 px** против `2·R·sin10° = 36.47`.
 - **Файлы:** `assets/js/{tile-anim,tiles-data}.js`, `demo/step4.html`,
   `docs/decisions/0006-dot-matrix-tile-animations.md`. **Мерж:** `agent/anim-demo`
   (`6dc6755`) → `main`, мерж-коммит **`6c3a8ac`** (без конфликтов); ветка/worktree
   сняты, порт **5174** освобождён.
+
+### Мобильная навигация — бургер-меню (2026-12-20, ветка `agent/mobile-nav`, влито `0200984`)
+
+- **Задача (user):** «на мобилке навигацию нужно прибрать» + узел Figma
+  **`2579:202424`** («menu» в телефонном фрейме `2579:169658`). На узкой ширине
+  строка ссылок (`О нас · Преимущества · Вопросы · Контакты`) больше не влезала и
+  уезжала в горизонтальный скролл — её свернули под кнопку-«меню».
+- **Эталон — узел `2579:202424`.** Свёрнутая пилюля **114×43**, radius **15**,
+  заливка `#7d818a` 60 %; внутри **`[ ]`** (Roboto Mono 18), вертикальный
+  разделитель (27px, `#fff`) и справа значок-«сетка»: **2×3 круглые точки**
+  (d=4, шаг по x 9, по y 7.5) — это **не** гамбургер, а шесть точек. Открытого
+  состояния в макете нет — панель спроектирована в языке пилюли.
+- **Что сделано.** `index.html`: кнопка `.nav__burger` (inline-SVG 13×19, 6 точек
+  r=2) + `aria-expanded` / `aria-controls="nav-links"` / `aria-label="Меню"`;
+  ссылки остаются в `ul.nav__links` (`id="nav-links"`). `styles.css`: кнопка
+  только ≤780px; `.nav__links` становится **выпадающей панелью** под пилюлей
+  (`position:absolute; top:calc(100% + 10px); right:0; min-width:190px`, столбик
+  ссылок, тот же фон/бордер/blur/radius 15), открывается классом **`.nav.is-open`**;
+  тон панели повторяет пилюлю (`.nav.is-on-light`); `prefers-reduced-motion` — без
+  transition. `main.js` (секция «Mobile nav: burger menu (≤780px)»): тоггл `is-open`
+  + `aria-expanded`; закрытие по ссылке (якорный glide штатный) / **Escape** (фокус
+  назад на кнопку) / клику вне; сброс на ≥781px через `matchMedia`.
+- **Проверено интегратором** (headless CDP, кэш off, **0 ошибок консоли**):
+  `nav-sweep.mjs` на **12 ширинах 320→1512** — бургер `flex` ≤780 и `none` ≥781,
+  ссылки `hidden` ≤780 и `visible` ≥781, **0 переполнения** на всех; на 390
+  открытая панель **190px** внутри вьюпорта (x 67.6…257.6), закрытие по ссылке
+  (`hash #faq`), по Escape (фокус вернулся на `BUTTON`) и по клику вне; тон на
+  светлой секции — `rgba(125,129,138,.6)`, на тёмной — `rgba(0,0,0,.2)`; десктоп
+  1280 не изменился (пилюля 458.2×43, строка ссылок 352px, кнопка скрыта).
+- **Файлы:** `index.html`, `assets/css/styles.css`, `assets/js/main.js`.
+  **Мерж:** `agent/mobile-nav` (`a71802b`) → `main`, мерж-коммит **`0200984`**
+  (конфликт только в `sessions.md` — реестр); ветка/worktree сняты, порт **5175**
+  освобождён.
 
 ## Next (suggested)
 
