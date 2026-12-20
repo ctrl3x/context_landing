@@ -26,12 +26,24 @@
     <nav class="nav__pill" aria-label="Основная навигация">
       <a class="nav__logo" href="#hero" aria-label="КОНТЕКСТ — на главную"><span>[</span><span>]</span></a>
       <span class="nav__divider" aria-hidden="true"></span>
-      <ul class="nav__links">
+      <ul class="nav__links" id="nav-links">
         <li><a href="#about">О нас</a></li>
         <li><a href="#advantages">Преимущества</a></li>
         <li><a href="#faq">Вопросы</a></li>
         <li><a href="#contacts">Контакты</a></li>
       </ul>
+      <button class="nav__burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav-links">
+        <svg class="nav__burger-icon" width="13" height="19" viewBox="-2 -2 13 19" aria-hidden="true" focusable="false">
+          <g fill="currentColor">
+            <circle cx="0" cy="0" r="2" />
+            <circle cx="9" cy="0" r="2" />
+            <circle cx="0" cy="7.5" r="2" />
+            <circle cx="9" cy="7.5" r="2" />
+            <circle cx="0" cy="15" r="2" />
+            <circle cx="9" cy="15" r="2" />
+          </g>
+        </svg>
+      </button>
     </nav>
   </header>
 

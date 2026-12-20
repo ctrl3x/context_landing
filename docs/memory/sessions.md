@@ -14,6 +14,7 @@ session that has not been told it is the integrator is an **agent**.
 |---------|------|--------|----------|------|------|-------|--------|
 | S1 | integrator | `main` | `…/html/context_landing5` | 5173 | integration; shared memory; `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 20:33 | active |
 | S2 | agent | `agent/anim-demo` | `…/T/opencode/wt-context5-anim-demo` | 5174 | `demo/`, `assets/js/tile-anim.js` + `tiles-data.js`, animations | 21:10 | **готово к мержу, отдано интегратору** — `agent/anim-demo` @ `bcb27aa` (+ `session`-коммит реестра): adv-3, step-3, правка интро «поиск», step-4 `A7·B5`, ADR 0006. Все 9 плиток анимированы, статичных нет |
+| S6 | agent | `agent/mobile-nav` | `…/T/opencode/wt-context5-mobile-nav` | 5175 | `index.html` + `assets/css/styles.css` + `assets/js/main.js` | 13:05 | **готово к мержу, отдано интегратору** — мобильная навигация свёрнута под «меню» (узел Figma `2579:202424`: `[ ] │ 2×3 точки`), открытая панель спроектирована; 0 ошибок консоли и 0 переполнения на 320→1512 |
 
 > S2 migrated off the `main` tree on 2026-12-19 ~20:48 onto `agent/anim-demo`
 > (worktree `…/T/opencode/wt-context5-anim-demo`, port 5174). Its earlier edits to
@@ -739,5 +740,62 @@ Scope: `assets/css/styles.css` only (`index.html` / `main.js` untouched).
   `agent/dots-background` удалена, порт **5175** освобождён.
 
 _(This log is S5's own; the integrator moves relevant bits into `state.md` on merge.)_
+
+### S6 — mobile navigation (burger)
+
+**Branch:** `agent/mobile-nav` · **Worktree:** `…/T/opencode/wt-context5-mobile-nav` · **Port:** 5175
+
+Scope: the fixed nav only (`index.html`, `assets/css/styles.css`, `assets/js/main.js`).
+
+- **Задача (user, 2026-12-20):** «на мобилке навигацию нужно прибрать» + узел Figma
+  **`2579:202424`** («menu» в телефонном фрейме `2579:169658`).
+- **Эталон — узел `2579:202424`.** Свёрнутая пилюля **114×43**, radius **15**,
+  заливка `#7d818a` **60 %**; внутри **`[ ]`** (Roboto Mono 18), вертикальный
+  разделитель (27px, `#fff`) и справа значок-«сетка»: **2×3 круглые точки**
+  (диаметр **4**, шаг по x 9, по y 7.5) — это **не** гамбургер, а шесть точек;
+  сгенерирован из `get_screenshot` узла (SVG) — путь из нулевых сегментов со
+  `stroke-width 4` и `stroke-linecap: round`. Открытого состояния в макете нет,
+  поэтому панель меню спроектирована в языке пилюли (тот же фон/бордер/blur/radius).
+- **Что сделано.**
+  - **HTML:** в пилюлю добавлена кнопка **`.nav__burger`** (`[ ]` + разделитель —
+    как было, ссылки остаются в `ul.nav__links`), `aria-expanded`/`aria-controls`
+    (`#nav-links`), `aria-label="Меню"`; иконка — inline-SVG 13×19 (6 точек r=2).
+  - **CSS:** кнопка скрыта на десктопе (`display: none`). В `@media (max-width: 780px)`
+    (там уже сидели мобильные правила навигации) пилюля получает `gap: 21px`,
+    `padding: 0 20px` (по макету), а **`.nav__links`** вместо строки становится
+    выпадающей панелью под пилюлей: `position: absolute; top: calc(100% + 10px);
+    right: 0; min-width: 190px`, столбик ссылок, тот же фон, `radius 15`, blur;
+    скрыта через `opacity/visibility/pointer-events` и открывается классом
+    **`.nav.is-open`**; тон панели повторяет пилюлю (`.nav.is-on-light`).
+    `overflow-x: auto` у ссылок убран. `prefers-reduced-motion` — без transition.
+  - **JS** (`main.js`, секция «Mobile nav: burger menu (≤780px)»): клик по кнопке
+    тоглит `is-open` + `aria-expanded`; клик по ссылке закрывает панель (переход по
+    якорю идёт штатным glide-ом); **Escape** закрывает и возвращает фокус на кнопку;
+    клик вне пилюли закрывает; при возврате к десктопной ширине
+    (`matchMedia ≥781px`) панель сбрасывается.
+- **Проверка** (headless CDP, кэш off, скрипты `nav-verify.mjs` / `nav-sweep.mjs` в
+  tmp; скриншоты `nav-mobile-closed.png`, `nav-mobile-open.png`, `nav-mobile-open-light.png`,
+  `nav-desktop-1280.png`):
+  – **0 ошибок консоли**, **0 горизонтального переполнения** на **320 / 360 / 390 /
+    414 / 600 / 767 / 780 / 781 / 900 / 1024 / 1280 / 1512**.
+  – **≤780:** кнопка `display: flex`, ссылки закрыты (`visibility: hidden`,
+    `pointer-events: none` — вне таб-порядка); открытая панель **190px** и всегда
+    внутри вьюпорта (390 → x 66…256); закрытие по ссылке (`hash → #faq`,
+    `scrollY 4383.5`), по **Escape** (фокус вернулся на `BUTTON`) и по клику вне.
+  – **≥781:** кнопка `display: none`, ссылки как раньше (1280 — пилюля 458.2×43,
+    строка ссылок 352px) — **десктоп не изменился**.
+  – Тон: на светлой секции и пилюля, и панель `rgba(125,129,138,.6)` (`is-on-light`),
+    на тёмной — `rgba(0,0,0,.2)`.
+  – Свёрнутая пилюля сверена с рендером узла: `[ ] | ⣿` (2×3 точки) — совпадает.
+- **Токены для `design-notes.md` (свернуть интегратору):** мобильное меню
+  `2579:202424` — 114×43, radius 15, `#7d818a` 60 %, padding 20, gap 21, разделитель
+  27px `#fff`, иконка — **2×3 точки** (d=4, шаг 9/7.5). Открытое состояние —
+  наша проекция (в Figma её нет).
+- **Открыто:** коммит — только по прямой просьбе; мерж — за интегратором (S1).
+  Клик по бургеру на ≥781px программно (`element.click()`) формально тоглит
+  `is-open`, но CSS-правило панели живёт только в мобильном медиазапросе, так что
+  визуально ничего не происходит; при ресайзе состояние сбрасывается.
+
+_(This log is S6's own; the integrator moves relevant bits into `state.md` on merge.)_
 
 

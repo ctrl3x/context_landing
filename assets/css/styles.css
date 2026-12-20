@@ -298,6 +298,19 @@ section { position: relative; overflow: hidden; }
   background: rgba(255, 255, 255, 0.6);
 }
 
+/* Mobile only: the burger replaces the link row (Figma `menu` `2579:202424`). */
+.nav__burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.nav__burger-icon { display: block; }
+
 .nav__links {
   display: flex;
   gap: clamp(12px, 1.7vw, 27px);
@@ -1107,9 +1120,42 @@ section { position: relative; overflow: hidden; }
 @media (max-width: 780px) {
   :root { --nav-top: 14px; }
   .nav { inset: var(--nav-top) 0 auto; }
-  .nav__pill { gap: 12px; padding: 0 14px; max-width: calc(100vw - 24px); }
-  .nav__links { gap: 14px; overflow-x: auto; }
-  .nav__links a { font-size: 12px; }
+  .nav__pill { position: relative; gap: 21px; padding: 0 20px; max-width: calc(100vw - 24px); }
+  .nav__burger { display: inline-flex; }
+
+  /* The link row folds into a dropdown panel under the pill. `right: 0` keeps it
+     inside the viewport (the pill is centred), whatever its width. */
+  .nav__links {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 1;
+    flex-direction: column;
+    gap: 0;
+    min-width: 190px;
+    padding: 6px 0;
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  }
+  .nav.is-on-light .nav__links {
+    background: rgba(125, 129, 138, 0.60);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .nav.is-open .nav__links {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+  .nav__links a { display: block; padding: 9px 20px; font-size: 12px; }
 
   .who__label { position: static; display: flex; margin-bottom: 16px; }
   .who__head { text-align: left; }
@@ -1140,5 +1186,6 @@ section { position: relative; overflow: hidden; }
   .caret { animation: none; }
   .social { transition: none; }
   .rail { animation: none; }
+  .nav__links { transition: none; }
   .who__rails { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
