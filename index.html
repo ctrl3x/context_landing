@@ -95,7 +95,7 @@
       <div class="wrap about__wrap">
         <span class="label about__label">О нас</span>
         <div class="about__content">
-          <h2 class="about__title"><span class="brand">КОНТЕКСТ</span> — быстрый способ проверить научный аргумент</h2>
+          <h2 class="about__title"><span class="brand">КОНТЕКСТ</span><span class="about__title-tail">— быстрый способ проверить научный аргумент</span></h2>
           <p class="about__subtitle">ИИ-поиск помогает найти исследования, а прозрачный скоринг — понять, на чём основана оценка</p>
         </div>
       </div>
@@ -368,15 +368,11 @@
           </div>
 
           <aside class="contact" id="contacts">
-            <h3 class="contact__title">Связаться с<br /><span class="brand">КОНТЕКСТ</span></h3>
+            <h3 class="contact__title">Связаться с<br />сервисом <span class="brand">КОНТЕКСТ</span></h3>
             <div class="contact__card">
               <p class="contact__lead">Вопросы, предложения и заявки на бета-тест</p>
               <p class="contact__note">Мы отвечаем лично и используем контакт только для связи.</p>
               <form class="contact__form" novalidate>
-                <label class="field">
-                  <span class="sr-only">Имя</span>
-                  <input type="text" name="name" placeholder="Имя*" required autocomplete="name" />
-                </label>
                 <label class="field">
                   <span class="sr-only">Email</span>
                   <input type="email" name="email" placeholder="Email*" required autocomplete="email" />
@@ -385,6 +381,24 @@
                   <span class="sr-only">Сообщение</span>
                   <textarea name="message" rows="1" placeholder="Сообщение"></textarea>
                 </label>
+                <div class="consent">
+                  <div class="consent__item">
+                    <label class="consent__toggle">
+                      <input type="checkbox" name="personal-data" required />
+                      <span class="consent__box" aria-hidden="true"></span>
+                      <span class="sr-only">Обработка персональных данных</span>
+                    </label>
+                    <a class="consent__text consent__link" href="terms.html">Обработка персональных данных</a>
+                  </div>
+                  <div class="consent__item">
+                    <label class="consent__toggle">
+                      <input type="checkbox" name="policy" />
+                      <span class="consent__box" aria-hidden="true"></span>
+                      <span class="sr-only">Политика конфиденциальности</span>
+                    </label>
+                    <a class="consent__text consent__link" href="privacy.html">Политика конфиденциальности</a>
+                  </div>
+                </div>
                 <button type="submit" class="btn btn--outline contact__submit">
                   <span class="btn__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>

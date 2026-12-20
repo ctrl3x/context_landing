@@ -34,20 +34,27 @@ chip **14**, section label **12** (brackets 20).
 | `--line` | `#d9d9d9` | FAQ dividers |
 
 Section bases are **flat** fills (hero/about/footer `#7d818a`, advantages/how/faq
-`#ffffff`, testimonials `#000000`). Each of the tinted screens also carries two or
-three **very soft glows** (the design's large blurred `Ellipse` + `GRADIENT_LINEAR`
-layers: grey → white → orange). They are subtle — a ±30 RGB lightening with a faint
-warm cast, never a saturated orange field. Approximate positions:
+`#ffffff`, testimonials `#000000`). **Every** screen except «Для кого» also carries
+two or three **very soft glows** — the design's large blurred `Ellipse` +
+`GRADIENT_LINEAR` layers (grey → white → orange, layer blur **64.8px**; the hero's
+are blur **119px**). They are subtle: on grey a ±30 RGB lightening, on white a
+**mild grey wash** (down to ~`#e2e2e2`) with a faint warm cast — never a saturated
+orange field. Positions were pinned by exporting each frame with its content layers
+temporarily hidden in Figma (`set_node_visibility`) and matching the renders
+against the build:
 
 | Screen | Glows |
 |--------|-------|
-| Hero | white wash upper-left/right, orange bloom lower-left/right; centre stays flat grey |
-| О нас | white glow left-centre; orange tint along the right edge |
-| Преимущества | essentially flat white (a whisper of grey bottom-left) |
+| Hero | white wash upper-left/right (peak ~24 % / 78 % × 30 %), orange bloom lower-left/right (~68 %); centre flat grey |
+| О нас | strong white glow left-centre (~14 % 50 %); faint warm edge at the right + a whisper bottom-left |
+| Преимущества | grey wash over the **top band** (two lobes ~24 % / 74 % at the top edge) and the **bottom centre** (~40 % 100 %), faint grey lower-right; middle stays white |
 | Для кого | flat black, no glows |
-| Как работает | light grey wash over the upper area, faint orange bloom bottom-left |
-| Вопросы | flat white |
+| Как работает | broad grey wash over the centre, warmer/stronger toward the **top-right** and **bottom-right**, orange bloom bottom-left |
+| Вопросы | faint grey glow upper-left + a whisper of warmth at the bottom-left (mostly flat white) |
 | Footer | white glow rising from the lower-centre + a warm band across the very bottom |
+
+Approximated in CSS as layered `radial-gradient`s on the section (the blur is not
+reproduced literally, only the position/colour/opacity envelope).
 
 On the two scrollytelling screens (`Преимущества`, `Как работает`) these glows
 are applied to the pinned panel (`.scrolly__panel`, token `--section-bg`), so they

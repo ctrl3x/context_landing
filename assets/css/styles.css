@@ -161,39 +161,61 @@ section { position: relative; overflow: hidden; }
 
 .section--light { color: #111; background: var(--white); }
 
-/* about: grey base, soft white glow at the left-centre, warm tint at the right */
+/* about: grey base, soft white glow at the left-centre, faint warm edge
+   (Figma: Ellipse 270 517×533 @15% 55% grey→white→orange; Ellipse 271 mostly
+   off-canvas to the right) */
 .section--dark {
   color: var(--white);
   background:
     var(--dots-on-dark),
-    radial-gradient(38% 46% at 16% 55%, rgba(255, 255, 255, 0.23), rgba(255, 255, 255, 0) 72%),
-    radial-gradient(30% 52% at 98% 34%, rgba(252, 96, 48, 0.20), rgba(252, 96, 48, 0) 72%),
-    radial-gradient(26% 34% at 4% 94%, rgba(252, 96, 48, 0.12), rgba(252, 96, 48, 0) 74%),
+    radial-gradient(30% 40% at 14% 50%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 78%),
+    radial-gradient(46% 54% at 2% 78%, rgba(252, 96, 48, 0.09), rgba(252, 96, 48, 0) 78%),
+    radial-gradient(26% 60% at 100% 56%, rgba(252, 96, 48, 0.06), rgba(252, 96, 48, 0) 78%),
     var(--grey);
 }
 
-/* advantages: white base with a whisper of grey */
+/* advantages: white base, soft grey wash on the left-centre + a faint one
+   bleeding in from the lower-right corner (Figma «пятна»: Ellipse 269 left,
+   Ellipse 268 bottom-right) */
 .adv.section--light {
   --section-bg:
     var(--dots-on-light),
-    radial-gradient(34% 46% at 4% 98%, rgba(125, 129, 138, 0.08), rgba(125, 129, 138, 0) 72%),
+    radial-gradient(30% 34% at 27% 4%, rgba(125, 129, 138, 0.16), rgba(125, 129, 138, 0) 82%),
+    radial-gradient(34% 40% at 76% 10%, rgba(125, 129, 138, 0.17), rgba(125, 129, 138, 0) 82%),
+    radial-gradient(46% 52% at 98% 62%, rgba(125, 129, 138, 0.17), rgba(125, 129, 138, 0) 84%),
+    radial-gradient(30% 34% at 42% 102%, rgba(125, 129, 138, 0.22), rgba(125, 129, 138, 0) 84%),
+    radial-gradient(28% 40% at 46% 76%, rgba(125, 129, 138, 0.18), rgba(125, 129, 138, 0) 84%),
+    radial-gradient(34% 40% at 40% 46%, rgba(125, 129, 138, 0.07), rgba(125, 129, 138, 0) 84%),
+    radial-gradient(26% 50% at 1% 42%, rgba(125, 129, 138, 0.09), rgba(125, 129, 138, 0) 80%),
     var(--white);
   background: var(--section-bg);
 }
 
-/* how it works: white base, light grey wash upper area + faint warm bloom bottom */
+/* how it works: white base, broad grey wash over the centre + a warm bloom
+   at the bottom-left (Figma «пятна»: Ellipse 269 left with an orange tail,
+   Ellipse 268 bleeding in from the right) */
 .how.section--light {
   --section-bg:
     var(--dots-on-light),
-    radial-gradient(80% 58% at 52% 30%, rgba(125, 129, 138, 0.14), rgba(125, 129, 138, 0) 100%),
-    radial-gradient(22% 28% at 27% 100%, rgba(252, 96, 48, 0.12), rgba(252, 96, 48, 0) 72%),
+    radial-gradient(60% 62% at 50% 42%, rgba(125, 129, 138, 0.18), rgba(125, 129, 138, 0) 92%),
+    radial-gradient(30% 30% at 20% 2%, rgba(125, 129, 138, 0.12), rgba(125, 129, 138, 0) 80%),
+    radial-gradient(34% 34% at 84% 6%, rgba(125, 129, 138, 0.15), rgba(125, 129, 138, 0) 82%),
+    radial-gradient(26% 30% at 10% 34%, rgba(125, 129, 138, 0.13), rgba(125, 129, 138, 0) 80%),
+    radial-gradient(36% 40% at 88% 96%, rgba(125, 129, 138, 0.18), rgba(125, 129, 138, 0) 82%),
+    radial-gradient(30% 34% at 24% 98%, rgba(252, 96, 48, 0.22), rgba(252, 96, 48, 0) 74%),
     var(--white);
   background: var(--section-bg);
 }
 
-/* faq: plain white (the design covers this screen with a white rectangle) */
+/* faq: white base, faint grey glow on the left + a whisper of warmth at the
+   bottom-left (Figma «пятна»: Ellipse 269 — grey→white→orange) */
 .faq.section--light {
-  background: var(--dots-on-light), var(--white);
+  --section-bg:
+    var(--dots-on-light),
+    radial-gradient(40% 60% at 9% 34%, rgba(125, 129, 138, 0.09), rgba(125, 129, 138, 0) 78%),
+    radial-gradient(28% 30% at 9% 98%, rgba(252, 96, 48, 0.06), rgba(252, 96, 48, 0) 74%),
+    var(--white);
+  background: var(--section-bg);
 }
 
 /* each of these reads as its own full "screen": fills the viewport height and
@@ -394,10 +416,10 @@ section { position: relative; overflow: hidden; }
   color: #fff;
   background:
     var(--dots-on-dark),
-    radial-gradient(24% 28% at 16% 62%, rgba(252, 96, 48, 0.10), rgba(252, 96, 48, 0) 76%),
-    radial-gradient(24% 28% at 88% 64%, rgba(252, 96, 48, 0.16), rgba(252, 96, 48, 0) 76%),
-    radial-gradient(34% 54% at 15% 42%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 80%),
-    radial-gradient(34% 54% at 86% 40%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 80%),
+    radial-gradient(38% 44% at 28% 68%, rgba(252, 96, 48, 0.24), rgba(252, 96, 48, 0) 78%),
+    radial-gradient(36% 44% at 80% 66%, rgba(252, 96, 48, 0.22), rgba(252, 96, 48, 0) 78%),
+    radial-gradient(34% 44% at 24% 30%, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0) 82%),
+    radial-gradient(32% 42% at 78% 30%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 82%),
     var(--grey);
 }
 
@@ -829,7 +851,7 @@ section { position: relative; overflow: hidden; }
 /* ---------- FAQ ---------- */
 .faq__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 354px;
+  grid-template-columns: minmax(0, 1fr) 368px;
   gap: clamp(24px, 7.6vw, 98px);
   margin-top: clamp(30px, 4.5vw, 56px);
   align-items: start;
@@ -905,7 +927,7 @@ section { position: relative; overflow: hidden; }
   padding: 0 17px;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: clamp(22px, 2.1vw, 30px);
+  font-size: clamp(22px, 2.1vw, 26px);
   line-height: 1.15;
   text-transform: uppercase;
   color: #111;
@@ -913,7 +935,7 @@ section { position: relative; overflow: hidden; }
 .contact__card {
   margin-top: 20px;
   padding: 20px;
-  background: #000;
+  background: var(--dots-on-dark), var(--orange);
   border-radius: 20px;
 }
 .contact__lead {
@@ -930,7 +952,7 @@ section { position: relative; overflow: hidden; }
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.35;
-  color: var(--grey);
+  color: rgba(255, 255, 255, 0.82);
 }
 .contact__form {
   display: flex;
@@ -963,6 +985,65 @@ section { position: relative; overflow: hidden; }
 .field input:invalid:not(:placeholder-shown) { outline: 1px solid var(--orange); }
 
 .contact__submit { align-self: center; margin-top: 10px; }
+
+/* consent checkboxes inside the contact card */
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+.consent__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.88);
+}
+.consent__toggle {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.consent__item input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.consent__box {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.consent__item input:checked + .consent__box {
+  background: #fff;
+  border-color: #fff;
+}
+.consent__item input:focus-visible + .consent__box {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.consent__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+}
+.consent__link:hover { text-decoration-color: #fff; }
+.consent__link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
 .contact__done {
   text-align: center;
   font-family: var(--sans);
@@ -1120,6 +1201,17 @@ section { position: relative; overflow: hidden; }
 @media (max-width: 780px) {
   :root { --nav-top: 14px; }
   .nav { inset: var(--nav-top) 0 auto; }
+
+  /* Hero — follow the phone frame (m-0). Two things differ from the desktop:
+     (1) the field→CTA gap is tighter than the desktop 9vh (the design's cluster
+     is compact), and (2) the [КОНТЕКСТ] wordmark is pinned to the bottom edge of
+     the screen instead of floating above it. Giving *both* the field block and
+     the bottom block `margin-top: auto` splits the leftover space evenly — the
+     design's balance (a slightly larger gap above the field than below the CTA,
+     wordmark flush to the edge) falls out of that. */
+  .hero { padding-bottom: 12px; }
+  .hero__wrap { gap: clamp(32px, 6vh, 58px); }
+  .hero__bottom { margin-top: auto; padding-top: 18px; }
   .nav__pill { position: relative; gap: 21px; padding: 0 20px; max-width: calc(100vw - 24px); }
   .nav__burger { display: inline-flex; }
 
