@@ -148,9 +148,10 @@ pure-black «Для кого» screen stays flat (the legend lists no black case
   grey «О нас» screen it rides a **solid** `#7d818a` plate (the base is the same
   grey, so the chip is all but invisible there) — the point of the plate is to
   **mask the decorative dot grid**, which otherwise shows through/around the label.
-  The black «для кого» screen has no dots, so its label keeps no plate. Label casing
-  follows the source verbatim
-  (`О нас`, `ПРЕИМУЩЕСТВА ПРОДУКТА`, `для кого`, `КАК РАБОТАЕТ СЕРВИС`, `ВОПРОСЫ`).
+  The black «для кого» screen has no dots, so its label keeps no plate. Labels are
+  set **UPPERCASE** on the page
+  (`О НАС`, `ПРЕИМУЩЕСТВА ПРОДУКТА`, `ДЛЯ КОГО`, `КАК РАБОТАЕТ СЕРВИС`, `ВОПРОСЫ`);
+  the Figma source typed `О нас` / `для кого` in mixed case, overridden per request.
 - **Wordmark.** The giant `[КОНТЕКСТ]` spans ~95 % of the frame width (hero
   1220/1280, footer 1176/1280); letters IBM Plex Mono fs167 with large positive
   tracking, brackets Roboto Mono fs147 (0.88em).

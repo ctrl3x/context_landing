@@ -8,6 +8,18 @@ when you need the *why* behind a change. This file stays a **digest** (ADR 0007)
 
 ## Current status
 
+**Mobile tiles are animated (2026-12-22).** «на мобилке плитки тоже должны быть с
+анимациями». The unfolded mobile cards (`buildStack`) showed a plain PNG — the
+dot-matrix engine was never called. Now each stacked `<img>` carries `data-tile`
+and `applyStacks` calls `ContextTiles.show(img, tile, alt)` (else `restore`) when
+the ≤780px breakpoint toggles — the **same** dot-matrices as the desktop tabs,
+swapped only on a real breakpoint change so a resize never restarts an intro. The
+engine's SVG carries `.card__img`, so `.mcard__media .card__img` was given the
+200×200 box (256×256 for «Как работает»). Verified headless CDP (cache off): 390 —
+9 tiles (4 adv 200×200 + 5 how 256×256), 9/9 PNGs hidden, 0 console errors;
+**1280 unchanged** (stack `display:none`, stack tiles not even built — 0 extra
+SVGs). `main.js` + `styles.css` (+ `?v=mobtileanim1`). **Not committed.**
+
 **Phone hero gradient (2026-12-22).** Figma `2579:169660` — «поправь градиент на
 мобилке». That node is `b_mob`, the phone hero screen's **own** glow group
 (`Desktop_1 - 1` = `2579:169659`, 414×896), not a reflow of the desktop field: two

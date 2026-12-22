@@ -220,6 +220,9 @@
       img.width = isSteps ? 256 : 200;
       img.height = isSteps ? 256 : 200;
       img.alt = item.alt || "";
+      /* the dot-matrix name, so the stack can play the same animated tile as
+         the desktop tab (see applyStacks). The PNG stays as the fallback. */
+      if (item.tile) img.setAttribute("data-tile", item.tile);
       media.appendChild(img);
 
       var text = document.createElement("div");
@@ -250,6 +253,22 @@
       var on = !!(stackQuery && stackQuery.matches);
       stacks.forEach(function (s) {
         s.section.classList.toggle("is-stacked", on);
+        /* Play the animated dot-matrix in the unfolded cards too — the same
+           tiles the desktop tabs use. Swapped only when the breakpoint state
+           actually changes, so a mere resize never restarts an intro. */
+        if (s.on === on) return;
+        s.on = on;
+        if (!window.ContextTiles) return;
+        Array.prototype.forEach.call(s.stack.querySelectorAll(".mcard__img"), function (img) {
+          var tile = img.getAttribute("data-tile");
+          if (on) {
+            /* show() hides the PNG and hands the slot to the dot-matrix */
+            var handled = tile && window.ContextTiles.show(img, tile, img.alt);
+            if (!handled) window.ContextTiles.restore(img);
+          } else {
+            window.ContextTiles.restore(img);
+          }
+        });
       });
     };
     applyStacks();

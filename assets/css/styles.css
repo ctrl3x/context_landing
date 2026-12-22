@@ -1083,11 +1083,20 @@ main {
   height: 200px;
   border-radius: 30px;
 }
+/* the animated dot-matrix the engine injects carries `.card__img` (see
+   tile-anim.js), so give it the same box the PNG fallback has here */
+.mcard__media .card__img {
+  width: 200px;
+  height: 200px;
+  max-width: none;
+  border-radius: 30px;
+}
 /* the step illustration is larger than the advantages one, and the titled row
    sits above it (Figma `01/05-05`: head → tile → copy) */
 .mstack[data-stack="how"] .mcard__head { order: 1; }
 .mstack[data-stack="how"] .mcard__media { order: 2; }
 .mstack[data-stack="how"] .mcard__img { width: 256px; height: 256px; }
+.mstack[data-stack="how"] .mcard__media .card__img { width: 256px; height: 256px; }
 
 /* ---------- Testimonials (sliding rails) ---------- */
 .who__head { position: relative; text-align: center; }
