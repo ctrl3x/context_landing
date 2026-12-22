@@ -1,0 +1,35 @@
+<!-- Contact-card glows, rebuilt from Figma «СП_»'s own SVG export
+     (Ellipse 271 = 2641:7942, Ellipse 272 = 2641:7943, inside the «contact» frame
+     2641:7939 of «TV - вопросы»). Coordinates are shifted to the orange panel
+     (Rectangle 1697 = 2641:7941, 350×380) so the panel is the 0,0 of this viewBox.
+     Ellipse 271: 274×266 → rx 137 / ry 133, no rotation, horizontal gradient.
+     Ellipse 272: 266×274, transform matrix (rotate + mirror, taken verbatim from
+     the export). Both gradients: #7d818a 60% → #ffffff 50% @41.83% → #fc6030 10%;
+     whole fill opacity 60% (multiplied by each stop's own alpha). The 64.8px layer
+     blur is `feGaussianBlur stdDeviation 32.4` in sRGB, as in the export. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="380" viewBox="0 0 350 380">
+  <defs>
+    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="469" y1="75" x2="195" y2="75">
+      <stop offset="0" stop-color="#7d818a" stop-opacity="0.6"/>
+      <stop offset="0.418269" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#fc6030" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="133" y1="0" x2="133" y2="274">
+      <stop offset="0" stop-color="#7d818a" stop-opacity="0.6"/>
+      <stop offset="0.418269" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#fc6030" stop-opacity="0.1"/>
+    </linearGradient>
+    <filter id="b1" filterUnits="userSpaceOnUse" x="-120" y="-120" width="590" height="620" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="32.4"/>
+    </filter>
+    <filter id="b2" filterUnits="userSpaceOnUse" x="-120" y="-120" width="590" height="620" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="32.4"/>
+    </filter>
+  </defs>
+  <g filter="url(#b1)">
+    <ellipse cx="332" cy="75" rx="137" ry="133" fill="url(#g1)" fill-opacity="0.6"/>
+  </g>
+  <g filter="url(#b2)">
+    <ellipse cx="133" cy="137" rx="133" ry="137" transform="matrix(0.965926 0.258819 0.258819 -0.965926 -83 454.664)" fill="url(#g2)" fill-opacity="0.6"/>
+  </g>
+</svg>

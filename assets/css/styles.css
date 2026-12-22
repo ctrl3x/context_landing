@@ -2,8 +2,9 @@
    КОНТЕКСТ — landing styles
    Tokens · layout · components
    Values follow Figma file «СП_» (see docs/memory/design-notes.md).
-   Backgrounds = flat tint + large blurred gradient blobs
-   (design: Ellipse + LINEAR gradient + 64.8px layer blur).
+   Backgrounds = flat tint + soft blurred glow blobs. The blobs are each
+   screen's exact Figma ellipse group, exported to assets/img/bg-*.svg
+   (Ellipse + LINEAR gradient + 64.8px layer blur → feGaussianBlur).
    ============================================================ */
 
 /* ---------- Tokens ---------- */
@@ -15,16 +16,24 @@
   --black: #000000;
   --white: #ffffff;
   --line: #d9d9d9;
+  --line-hero: #9d9fa6; /* hero hairlines, above + below the wordmark (Figma Line 51 / Line 52) */
 
   /* Decorative background dot grid — the design's dotted texture, rebuilt as a
      tiled gradient: one paint for the whole screen instead of thousands of dot
      nodes (reading that Figma layer overflows the bridge's 16 MiB limit, which
-     is exactly why it was hidden there). Pitch 14px, 1px dots — white @16 % on
-     the grey / dark screens, black @6 % on the light ones. Each token is a full
-     `background` layer (image + position/size), so it drops straight into a
-     layer list. */
-  --dots-on-dark: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.3px) 0 0 / 14px 14px;
-  --dots-on-light: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1.3px) 0 0 / 14px 14px;
+     is exactly why it was hidden there). Geometry from the hidden layer itself:
+     a 9px lattice of Ø1px dots (Ellipse 1×1, pitch 9px both axes; the group
+     `p` = 2579:158171 in the hero frame). Colour follows the designer's legend
+     (`Section 1` = 2664:3): the dot is **white 70 %** on the grey backgrounds,
+     **white 60 %** on the orange contact card in Figma (its own legend row, node
+     2664:7) — where the client asked for **white 50 %** instead — and
+     **#7d818a 60 %** on the white ones — so the same lattice reads
+     differently per backdrop, never one identical dot everywhere. Each token is
+     a full `background` layer (image + position/size), so it drops straight into
+     a layer list. */
+  --dots-on-dark: radial-gradient(rgba(255, 255, 255, 0.70) 0.5px, transparent 0.6px) 0 0 / 9px 9px;
+  --dots-on-orange: radial-gradient(rgba(255, 255, 255, 0.50) 0.5px, transparent 0.6px) 0 0 / 9px 9px;
+  --dots-on-light: radial-gradient(rgba(125, 129, 138, 0.60) 0.5px, transparent 0.6px) 0 0 / 9px 9px;
 
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: "Arsenal", Georgia, "Times New Roman", serif;
@@ -54,6 +63,9 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Hard stop at both ends: no elastic overscroll, so the page cannot be pulled
+     away from the fixed footer at the bottom (macOS rubber-band included). */
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -162,60 +174,214 @@ section { position: relative; overflow: hidden; }
 .section--light { color: #111; background: var(--white); }
 
 /* about: grey base, soft white glow at the left-centre, faint warm edge
-   (Figma: Ellipse 270 517×533 @15% 55% grey→white→orange; Ellipse 271 mostly
-   off-canvas to the right) */
+   (Figma «пятна»: Ellipse 270 517×533 grey→white→orange on the left, Ellipse
+   271 mostly off-canvas to the right). Exact ellipse geometry lives in
+   `assets/img/bg-about.svg` (verified against the mockup: mean |Δ| ≈ 0.2). */
 .section--dark {
   color: var(--white);
+  /* hero + «О нас» share ONE viewport-locked field, so their seam disappears
+     (see the seamless-runs note) — hence bg-hero.svg here, not bg-about.svg */
   background:
     var(--dots-on-dark),
-    radial-gradient(30% 40% at 14% 50%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 78%),
-    radial-gradient(46% 54% at 2% 78%, rgba(252, 96, 48, 0.09), rgba(252, 96, 48, 0) 78%),
-    radial-gradient(26% 60% at 100% 56%, rgba(252, 96, 48, 0.06), rgba(252, 96, 48, 0) 78%),
+    url("../img/bg-hero.svg") center / 100% 100% no-repeat,
     var(--grey);
+  background-attachment: fixed, fixed;
 }
 
-/* advantages: white base, soft grey wash on the left-centre + a faint one
-   bleeding in from the lower-right corner (Figma «пятна»: Ellipse 269 left,
-   Ellipse 268 bottom-right) */
+/* advantages: white base, two soft grey lobes + a faint lower-right sweep —
+   the Figma «пятна» group, exported verbatim to `assets/img/bg-adv.svg`
+   (verified: mean |Δ| ≈ 0.6). */
 .adv.section--light {
   --section-bg:
     var(--dots-on-light),
-    radial-gradient(30% 34% at 27% 4%, rgba(125, 129, 138, 0.16), rgba(125, 129, 138, 0) 82%),
-    radial-gradient(34% 40% at 76% 10%, rgba(125, 129, 138, 0.17), rgba(125, 129, 138, 0) 82%),
-    radial-gradient(46% 52% at 98% 62%, rgba(125, 129, 138, 0.17), rgba(125, 129, 138, 0) 84%),
-    radial-gradient(30% 34% at 42% 102%, rgba(125, 129, 138, 0.22), rgba(125, 129, 138, 0) 84%),
-    radial-gradient(28% 40% at 46% 76%, rgba(125, 129, 138, 0.18), rgba(125, 129, 138, 0) 84%),
-    radial-gradient(34% 40% at 40% 46%, rgba(125, 129, 138, 0.07), rgba(125, 129, 138, 0) 84%),
-    radial-gradient(26% 50% at 1% 42%, rgba(125, 129, 138, 0.09), rgba(125, 129, 138, 0) 80%),
+    url("../img/bg-adv.svg") center / 100% 100% no-repeat,
     var(--white);
   background: var(--section-bg);
 }
 
-/* how it works: white base, broad grey wash over the centre + a warm bloom
-   at the bottom-left (Figma «пятна»: Ellipse 269 left with an orange tail,
-   Ellipse 268 bleeding in from the right) */
+/* how it works: white base, two grey lobes (the left one carries an orange
+   tail → the warm bloom at the bottom-left) — Figma «пятна» exported to
+   `assets/img/bg-how.svg` (verified: mean |Δ| ≈ 1.3). */
 .how.section--light {
   --section-bg:
     var(--dots-on-light),
-    radial-gradient(60% 62% at 50% 42%, rgba(125, 129, 138, 0.18), rgba(125, 129, 138, 0) 92%),
-    radial-gradient(30% 30% at 20% 2%, rgba(125, 129, 138, 0.12), rgba(125, 129, 138, 0) 80%),
-    radial-gradient(34% 34% at 84% 6%, rgba(125, 129, 138, 0.15), rgba(125, 129, 138, 0) 82%),
-    radial-gradient(26% 30% at 10% 34%, rgba(125, 129, 138, 0.13), rgba(125, 129, 138, 0) 80%),
-    radial-gradient(36% 40% at 88% 96%, rgba(125, 129, 138, 0.18), rgba(125, 129, 138, 0) 82%),
-    radial-gradient(30% 34% at 24% 98%, rgba(252, 96, 48, 0.22), rgba(252, 96, 48, 0) 74%),
+    url("../img/bg-how.svg") center / 100% 100% no-repeat,
     var(--white);
   background: var(--section-bg);
 }
 
-/* faq: white base, faint grey glow on the left + a whisper of warmth at the
-   bottom-left (Figma «пятна»: Ellipse 269 — grey→white→orange) */
+/* faq: the white screen of the «Как работает» + «Вопросы» pair. Its own
+   `bg-faq.svg` field is intentionally NOT painted here — the pair shares the
+   single screen-locked `bg-how.svg` field set in the seamless-runs block, so no
+   step shows where «Как работает» meets «Вопросы» («граница прям видна»). The
+   old `assets/img/bg-faq.svg` is therefore unused. */
+.faq.section--light {
+  /* The white FAQ card ends with rounded *bottom* corners (Figma
+     `Rectangle 1700` = 2579:68358: bottomLeft/bottomRight 40 @1280) so the grey
+     page base — continued by the footer below — shows through them. `main`
+     carries that grey (see the `main` rule); every section above FAQ paints an
+     opaque background, so only these two corners ever reveal it. */
+  border-radius: 0 0 clamp(24px, 3.125vw, 40px) clamp(24px, 3.125vw, 40px);
+}
+
+/* The grey backdrop behind the last screen: it is what the FAQ card's rounded
+   bottom corners expose, matching the footer's `--grey` fill — and it carries the
+   same dot grid as the footer, anchored to the bottom so the lattice runs
+   continuously into the footer's own rows across the seam. */
+main {
+  background: var(--dots-on-dark), var(--grey);
+  background-position: 0 100%, 0 0;
+}
+
+/* ---------- Seamless runs: one shared, screen-locked background ----------
+   Two pairs of neighbouring screens share a base colour — hero + «О нас»
+   (grey) and «Как работает» + «Вопросы» (white). Each screen used to paint its
+   own glow field, so the two met in a visible step («граница прям видна»).
+   Each pair now paints ONE background, anchored to the viewport
+   (`background-attachment: fixed`): both screens are clipped out of the same
+   field, so the pixels — glows *and* the dot lattice phase — line up exactly
+   across the seam and no dividing line can show. The single field is one
+   screen's worth (bg-hero / bg-how), stretched to the viewport. The hero/about
+   declaration lives in the `.section--dark` and `.hero` rules themselves. */
+
+.how.section--light,
 .faq.section--light {
   --section-bg:
     var(--dots-on-light),
-    radial-gradient(40% 60% at 9% 34%, rgba(125, 129, 138, 0.09), rgba(125, 129, 138, 0) 78%),
-    radial-gradient(28% 30% at 9% 98%, rgba(252, 96, 48, 0.06), rgba(252, 96, 48, 0) 74%),
+    url("../img/bg-how.svg") center / 100% 100% no-repeat,
     var(--white);
   background: var(--section-bg);
+  background-attachment: fixed, fixed;
+}
+
+/* ---------- Animated background: "lava-lamp" drift + breathing ----------
+   The Figma glows (bg-*.svg) stay exactly as designed at rest. On top of each
+   screen two soft layers drift, scale, rotate and fade out of phase, so the
+   backdrop clearly переливается like a lava lamp — only `transform` and
+   `opacity` are animated (both composited, cheap), and the blob shapes are
+   radial gradients that are already soft, so no blur filter is needed.
+
+   Two tones per layer keep the movement legible: a **light** lobe (white on the
+   grey screens, `--grey` on the white ones) and a **dark** lobe (deeper than the
+   base), plus the brand **warm** (orange) accent. Moving light *and* dark against
+   each other reads as motion where a single low-opacity white did not.
+
+   Applied to every painted surface. `.adv`/`.how` get their own layer only while
+   NOT pinned (`:not(.is-scrolly)`) — pinning needs a non-clipping ancestor, so
+   there the drifting layer lives on `.scrolly__panel` instead. */
+.hero,
+.section--dark,
+.faq,
+.who,
+.adv:not(.is-scrolly),
+.how:not(.is-scrolly),
+.scrolly__panel {
+  position: relative;
+  isolation: isolate; /* so the -1 layer stays above the section background */
+  overflow: hidden;   /* clip the drifting layers to the screen */
+}
+
+.hero::before,
+.section--dark::before,
+.faq::before,
+.who::before,
+.adv:not(.is-scrolly)::before,
+.how:not(.is-scrolly)::before,
+.scrolly__panel::before,
+.hero::after,
+.section--dark::after,
+.faq::after,
+.who::after,
+.adv:not(.is-scrolly)::after,
+.how:not(.is-scrolly)::after,
+.scrolly__panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1; /* above the section's own bg (dots + SVG), below its content */
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.hero::before,
+.section--dark::before,
+.faq::before,
+.who::before,
+.adv:not(.is-scrolly)::before,
+.how:not(.is-scrolly)::before,
+.scrolly__panel::before {
+  inset: -32%;
+  background:
+    radial-gradient(34% 40% at 22% 26%, var(--lava-light, rgba(255,255,255,.42)) 0%, transparent 64%),
+    radial-gradient(30% 34% at 78% 72%, var(--lava-dark, rgba(58,61,68,.26)) 0%, transparent 64%);
+  /* viewport-locked, like the shared background below → identical for both
+     screens of a pair, so the drift never draws a line at their seam */
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: lava-drift-a 18s ease-in-out infinite,
+             lava-pulse 11s ease-in-out infinite;
+}
+
+.hero::after,
+.section--dark::after,
+.faq::after,
+.who::after,
+.adv:not(.is-scrolly)::after,
+.how:not(.is-scrolly)::after,
+.scrolly__panel::after {
+  inset: -36%;
+  background:
+    radial-gradient(32% 36% at 74% 24%, var(--lava-warm, rgba(252,96,48,.34)) 0%, transparent 64%),
+    radial-gradient(34% 30% at 26% 78%, var(--lava-light, rgba(255,255,255,.42)) 0%, transparent 64%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: lava-drift-b 27s ease-in-out infinite,
+             lava-pulse 13s ease-in-out infinite reverse;
+}
+
+/* per-screen palette — same tones as the static glows beneath them, tuned
+   strong enough for the drift to be unmistakable */
+.hero,
+.section--dark {
+  --lava-light: rgba(255, 255, 255, 0.46);
+  --lava-dark: rgba(60, 63, 70, 0.30);
+  --lava-warm: rgba(252, 96, 48, 0.38);
+}
+/* the white screens («Преимущества», «Как работает», «Вопросы»): light lobe is
+   grey — there is nowhere brighter than white to lift it — and the dark lobe
+   carries the contrast */
+.adv,
+.how,
+.faq,
+.scrolly__panel {
+  --lava-light: rgba(125, 129, 138, 0.36);
+  --lava-dark: rgba(96, 100, 108, 0.26);
+  --lava-warm: rgba(252, 96, 48, 0.26);
+}
+/* the black screen of reviews breathes very quietly, grey → white */
+.who {
+  --lava-light: rgba(255, 255, 255, 0.16);
+  --lava-dark: rgba(0, 0, 0, 0.42);
+  --lava-warm: rgba(252, 96, 48, 0.18);
+}
+
+/* slow, meditative loops — long enough to feel calm, short enough that the
+   blobs visibly travel within a few seconds */
+@keyframes lava-drift-a {
+  0%, 100% { transform: translate3d(-16%, -12%, 0) scale(1.15) rotate(-8deg); }
+  25%      { transform: translate3d(22%, 16%, 0)  scale(1.75) rotate(10deg); }
+  50%      { transform: translate3d(-5%, 26%, 0)  scale(1.25) rotate(-4deg); }
+  75%      { transform: translate3d(20%, -14%, 0) scale(1.55) rotate(7deg); }
+}
+@keyframes lava-drift-b {
+  0%, 100% { transform: translate3d(18%, 15%, 0)  scale(1.55) rotate(8deg); }
+  33%      { transform: translate3d(-26%, -18%, 0) scale(1.05) rotate(-10deg); }
+  66%      { transform: translate3d(12%, 24%, 0)  scale(1.40) rotate(5deg); }
+}
+/* the whole field also fades in and out a touch, so the glow "breathes" even
+   while a blob is momentarily still */
+@keyframes lava-pulse {
+  0%, 100% { opacity: 0.72; }
+  50%      { opacity: 1; }
 }
 
 /* each of these reads as its own full "screen": fills the viewport height and
@@ -268,6 +434,13 @@ section { position: relative; overflow: hidden; }
      tall. It has no visual effect while the content still fits, because the
      panel is centred. main.js measures the panel with this padding applied. */
   padding-block: clamp(20px, 4vh, 116px);
+}
+
+/* the pinned «Как работает» panel shows the very same locked field as the FAQ
+   screen below it (see the seamless-runs block), so their seam disappears too */
+.how.is-scrolly .scrolly__panel {
+  background: var(--section-bg);
+  background-attachment: fixed, fixed;
 }
 
 /* ---------- Nav ---------- */
@@ -412,15 +585,16 @@ section { position: relative; overflow: hidden; }
   display: flex;
   flex-direction: column;
   padding-top: clamp(96px, 12vh, 132px);
-  padding-bottom: clamp(24px, 7vh, 64px);
+  padding-bottom: 4px;
   color: #fff;
+  /* glows = the Figma «b» ellipse group (Ellipse 268/269, 119.1px layer blur),
+     exported to `assets/img/bg-hero.svg` (mean |Δ| ≈ 0.4 vs the mockup).
+     Locked to the viewport so hero and «О нас» share one field (seamless-runs). */
   background:
     var(--dots-on-dark),
-    radial-gradient(38% 44% at 28% 68%, rgba(252, 96, 48, 0.24), rgba(252, 96, 48, 0) 78%),
-    radial-gradient(36% 44% at 80% 66%, rgba(252, 96, 48, 0.22), rgba(252, 96, 48, 0) 78%),
-    radial-gradient(34% 44% at 24% 30%, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0) 82%),
-    radial-gradient(32% 42% at 78% 30%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 82%),
+    url("../img/bg-hero.svg") center / 100% 100% no-repeat,
     var(--grey);
+  background-attachment: fixed, fixed;
 }
 
 .hero__wrap {
@@ -480,8 +654,10 @@ section { position: relative; overflow: hidden; }
 .hero__field-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 46px;
   margin-top: clamp(14px, 1.9vw, 22px);
+  /* The design puts the + circle 4px left of the field's text inset (26 vs 30). */
+  margin-left: -4px;
 }
 
 .hero__plus {
@@ -490,19 +666,18 @@ section { position: relative; overflow: hidden; }
   justify-content: center;
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
-  font-size: 16px;
-  line-height: 1;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.7);
 }
+.hero__plus svg { display: block; }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 20px;
   height: 26px;
-  padding: 0 14px;
+  padding: 0 20px;
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 200px;
   font-family: var(--mono);
@@ -510,11 +685,19 @@ section { position: relative; overflow: hidden; }
   color: rgba(255, 255, 255, 0.7);
 }
 
+.chip__icon {
+  display: block;
+  flex: none;
+}
+
 .hero__bottom {
   margin-top: clamp(18px, 3.4vh, 40px);
-  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  border-top: 1px solid var(--line-hero);
   padding-top: clamp(22px, 7vh, 80px);
-  padding-bottom: 0;
+  /* Line 52 (2668:12): a second full-width hairline 48px under the wordmark,
+     4px above the hero's bottom edge (design hero = 1280×720, line at y=716). */
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--line-hero);
 }
 
 .hero__title {
@@ -530,6 +713,42 @@ section { position: relative; overflow: hidden; }
   color: #fff;
 }
 .hero__title .brk { font-size: 0.88em; }
+
+/* Hero wordmark — scroll-driven “combination lock” wheels (see main.js).
+   Each wheel is a clipping window holding a vertical reel of glyphs; a hidden
+   twin letter (`.drum__ghost`) keeps the exact metrics of the plain word, so
+   the design does not shift once the script splits it into wheels. */
+.hero__title-word { white-space: nowrap; }
+.drum {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0);
+}
+.drum__ghost { visibility: hidden; }
+.drum__reel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: block;
+  transform: translateY(0);
+  transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Chained stagger from main.js: the wheel sets --drum-delay so each next
+     letter starts just before the previous one lands. */
+  transition-delay: var(--drum-delay, 0ms);
+  will-change: transform;
+}
+.drum__glyph { display: block; }
+
+/* One “click” of the wheel — see main.js. Each reel holds three copies of the
+   same letter, so rolling it by exactly one glyph reads as the letter ticking
+   up and landing back on itself; no other letter ever shows. The roll is tied
+   to scroll **position**: every DRUM_PX_PER_LETTER of downward travel adds
+   `.is-ticked` to the next wheel (К first → Т last), and scrolling back up
+   takes it away, rolling that wheel home again. */
+.drum.is-ticked .drum__reel {
+  transform: translateY(-33.3333%);
+}
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -562,14 +781,28 @@ section { position: relative; overflow: hidden; }
   color: #1a1a1a;
 }
 
-.btn--outline {
+/* Send button — design node 2641:9593 («ЦА»): a white 1px hairline pill (radius
+   200, 38px tall, 300px wide) with a 30px white disc set 4px from the left cap
+   whose arrow is a *cut-out* — the orange card shows through, exactly like the
+   hero CTA — and an 18px IBM Plex Mono label. The design's 79px disc→label gap
+   is what centres the label inside the pill. */
+.btn--send {
+  position: relative;
+  width: min(300px, 100%);
   height: 38px;
-  padding: 0 18px 0 3px;
-  gap: 10px;
-  font-size: 14px;
-  border-color: rgba(255, 255, 255, 0.6);
+  padding: 0 18px 0 3px; /* the 1px hairline sits outside the 4px inset */
+  gap: clamp(24px, 6.17vw, 79px); /* 79px @1280 */
+  border-color: #fff;
+  font-size: 18px;
 }
-.btn--outline .btn__icon { width: 28px; height: 28px; background: #fff; color: #111; }
+.btn--send .btn__icon { width: 30px; height: 30px; background: transparent; color: #fff; }
+/* Below the two-column layout the pill can no longer be 300px inside a 368px
+   aside, so the design's disc→label gap stops working — the disc comes out of
+   the flow and the label centres in the pill instead. */
+@media (max-width: 1024px) {
+  .btn--send { justify-content: center; gap: 0; padding: 0 4px; }
+  .btn--send .btn__icon { position: absolute; top: 3px; left: 3px; }
+}
 
 /* Hero CTA — design node 2579:169643: 18px label, 18px right inset, white
    hairline, and a white disc whose arrow is a cut-out (the page shows through),
@@ -629,15 +862,33 @@ section { position: relative; overflow: hidden; }
   font-weight: 500;
   font-size: clamp(22px, 2.5vw, 32px);
   line-height: 1.11;
-  letter-spacing: -0.01em;
+  /* The design has no tracking, and the opening [ hangs to the left so the
+     brand lines up with the wrapped second line (`text-indent` shifts only
+     the first line, which is exactly the hanging-bracket effect). */
+  letter-spacing: normal;
+  text-indent: -0.125em;
   color: #fff;
 }
+/* In the design the brand brackets are Roboto Mono Medium — as heavy as the
+   word — and the closing ] keeps a gap before the em dash. */
+.about__title .brand::before,
+.about__title .brand::after { font-weight: 500; }
+.about__title-tail { margin-left: 0.14em; }
 .about__subtitle {
   margin-top: clamp(20px, 4vh, 30px);
   font-family: var(--sans);
   font-size: clamp(16px, 1.5vw, 20px);
   line-height: 1.45;
   color: #fff;
+}
+/* The section-label chip carries a solid grey plate in the design, so the
+   decorative dot grid does not show through it (it reads as invisible on the
+   grey base, #7d818a → #7d818a, but it masks the dots). Same chip treatment as
+   the light-section labels (`.label--dark`). */
+.about__label {
+  align-self: flex-start;
+  padding: 0 8px;
+  background: var(--grey);
 }
 
 /* ---------- Card (advantages / how it works) ---------- */
@@ -678,13 +929,31 @@ section { position: relative; overflow: hidden; }
 }
 
 /* How it works: steps · illustration · description. The step list and the
-   description both start at the card's inner top edge; the 256px illustration
-   is the tallest cell and therefore defines the row. A 78px gap at 1280 puts
-   the illustration at x=512, exactly where the design has it. */
+   description sit level with each other, a little below the card's inner top
+   edge, centred against the 256px illustration (the tallest cell, which sets
+   the row); `--how-indent` is half the free space, measured in main.js and
+   applied to both so their tops coincide. A 78px gap at 1280 puts the
+   illustration at x=512, exactly where the design has it. */
 .card--how {
   grid-template-columns: minmax(0, 1fr) 256px minmax(240px, 334px);
   column-gap: clamp(20px, 6.1vw, 78px);
   align-items: start;
+  /* The 256px illustration sets the row height, so the shared 3.4vw gutters
+     made this card read taller than the rest of the screen. Trim only the
+     vertical padding — the left/right gutters are unchanged. The design card
+     (`Frame 01`, 1160×300) pads this card top/bottom by ~22px at 1280, which is
+     what puts the illustration flush with the step list's column; `--how-indent`
+     (main.js) then drops the list/description to their design top (60px). */
+  padding-block: clamp(18px, 1.72vw, 34px);
+}
+
+/* In the three-column layout the step list and the description share one top
+   edge, indented by half the free space so that edge sits level with the
+   centred step list (see main.js). Below 1024px they stack and keep the plain
+   top alignment. */
+@media (min-width: 1025px) {
+  .card--how .card__list--steps,
+  .card--how .card__text { margin-top: var(--how-indent, 0px); }
 }
 
 .card__img {
@@ -737,6 +1006,14 @@ section { position: relative; overflow: hidden; }
 /* steps variant */
 .tab--step { align-items: center; gap: 20px; }
 .tab--step .tab__num { min-width: 62px; font-size: 20px; }
+/* The step number is a two-part fraction: the numerator is always accent
+   orange and the denominator always grey (design `01/05` = `01` #fc6030 +
+   `/05` #7d818a). Colouring the parts directly — instead of recolouring the
+   whole `.tab__num` on activation — also stops it flashing grey as the step
+   changes (the old rule transitioned grey → orange). */
+.tab--step .tab__num { transition: none; }
+.tab__num-cur { color: var(--orange); }
+.tab__num-rest { color: var(--grey); }
 .tab__check {
   flex: none;
   display: inline-flex;
@@ -746,14 +1023,71 @@ section { position: relative; overflow: hidden; }
   height: 14px;
   border-radius: 50%;
   background: #111;
-  color: #fff;
-  font-size: 9px;
-  line-height: 1;
+  line-height: 0;
 }
-.tab__check::after { content: "✓"; }
-/* only the active step shows its number/check (matches the design) */
+.tab__check svg { display: block; }
+/* The active step shows its number + check (matches the design). A step that
+   has already been passed keeps its check as a «done» marker — only the number
+   goes away — so the checks of earlier subsections don't vanish when you move
+   on to the next one. */
 .tab--step:not(.is-active) .tab__num { visibility: hidden; }
 .tab--step:not(.is-active) .tab__check { visibility: hidden; }
+.tab--step.is-done .tab__check { visibility: visible; }
+
+/* ---------- Mobile: unfolded cards (Преимущества / Как работает) ----------
+   Below 780px the design replaces the tab widget with a stack of individual
+   white cards — every item shown at once (see main.js `buildStack`). Each card
+   is the design's `Rectangle 1708` (white `#fff`, radius 30, 40px top/bottom ·
+   27px side padding) with a 50px rhythm between its blocks. The block order
+   differs by section: advantages put the 200px illustration on top, the steps
+   put the titled row on top (via `order`), both followed by the copy. */
+.mstack { display: none; }
+
+.mcard {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+  padding: 40px 27px;
+  background: #fff;
+  border-radius: 30px;
+  box-shadow: var(--shadow);
+}
+.mcard__head {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: var(--mono);
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #111;
+}
+.mcard__media {
+  order: 1;
+  display: flex;
+  justify-content: center;
+}
+.mcard__text {
+  order: 3;
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1.25;
+  color: #111;
+}
+.mcard__text p + p { margin-top: 30px; }
+.mcard__num { font-family: var(--bracket); color: var(--orange); white-space: nowrap; }
+.mcard__label { color: #111; }
+.mcard__img {
+  width: 200px;
+  height: 200px;
+  border-radius: 30px;
+}
+/* the step illustration is larger than the advantages one, and the titled row
+   sits above it (Figma `01/05-05`: head → tile → copy) */
+.mstack[data-stack="how"] .mcard__head { order: 1; }
+.mstack[data-stack="how"] .mcard__media { order: 2; }
+.mstack[data-stack="how"] .mcard__img { width: 256px; height: 256px; }
 
 /* ---------- Testimonials (sliding rails) ---------- */
 .who__head { position: relative; text-align: center; }
@@ -858,7 +1192,12 @@ section { position: relative; overflow: hidden; }
 }
 
 .faq__list {
-  padding: 6px 20px;
+  /* Figma: the white card (Q = 2579:87456) pads 40 / 20 / 40 / 20 — the top and
+     bottom now breathe as much as the rows' 40px rhythm, so the first and last
+     question each sit 40px from the card edge. */
+  --faq-row-pad: clamp(24px, 3.125vw, 40px); /* 40px @1280 — divider ↔ question */
+  --faq-answer-gap: clamp(16px, 1.95vw, 25px); /* 25px @1280 — question ↔ answer */
+  padding: var(--faq-row-pad) 20px;
   background: #fff;
   border-radius: 20px;
   box-shadow: var(--shadow);
@@ -872,20 +1211,29 @@ section { position: relative; overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(18px, 2.2vw, 24px) 0;
+  padding: var(--faq-row-pad) 0;
   cursor: pointer;
   list-style: none;
   font-family: var(--mono);
   font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1; /* Figma: question line-height 100% (20px) */
   color: #111;
 }
+/* The card's own padding is the design's 40px at the top / bottom now, so the
+   first and last questions each sit 40px from the card edge; the outermost rows
+   drop their own half of the 40px rhythm. */
+.faq-item:first-child .faq-item__q { padding-top: 0; }
+.faq-item:last-child .faq-item__q { padding-bottom: 0; }
+/* Open item: the answer sits only 25px under its question (Figma gap), while the
+   card's 40px rhythm resumes below the answer. */
+.faq-item[open] .faq-item__q { padding-bottom: var(--faq-answer-gap); }
 .faq-item__q::-webkit-details-marker { display: none; }
 
 .faq-item__icon {
   flex: none;
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: 25px;
+  height: 25px;
   border-radius: 50%;
   border: 1px solid #111;
 }
@@ -898,21 +1246,21 @@ section { position: relative; overflow: hidden; }
   background: #111;
   transform: translate(-50%, -50%);
 }
-.faq-item__icon::before { width: 12px; height: 1.6px; }
-.faq-item__icon::after { width: 1.6px; height: 12px; transition: opacity 0.2s; }
+.faq-item__icon::before { width: 9px; height: 1px; }
+.faq-item__icon::after { width: 1px; height: 9px; transition: opacity 0.2s; }
 .faq-item[open] .faq-item__icon { background: #111; }
 .faq-item[open] .faq-item__icon::before,
 .faq-item[open] .faq-item__icon::after { background: #fff; }
 .faq-item[open] .faq-item__icon::after { opacity: 0; }
 
 .faq-item__a {
-  padding-bottom: clamp(18px, 2.2vw, 24px);
+  padding-bottom: var(--faq-row-pad);
   max-width: 62ch;
 }
 .faq-item__a p {
   font-family: var(--sans);
   font-size: clamp(16px, 1.4vw, 18px);
-  line-height: 1.45;
+  line-height: 1.254; /* Figma: Arsenal 18px, line-height 125.4% */
   color: var(--grey);
 }
 
@@ -935,7 +1283,8 @@ section { position: relative; overflow: hidden; }
 .contact__card {
   margin-top: 20px;
   padding: 20px;
-  background: var(--dots-on-dark), var(--orange);
+  background: url("../img/bg-contact.svg?v=glow2") center / 100% 100% no-repeat,
+    var(--dots-on-orange), var(--orange);
   border-radius: 20px;
 }
 .contact__lead {
@@ -1080,6 +1429,14 @@ section { position: relative; overflow: hidden; }
   opacity: 0.5;
   filter: blur(clamp(14px, 2.53vw, 32.4px));
   pointer-events: none;
+  animation: footer-bloom 24s ease-in-out infinite;
+}
+
+/* the warm bloom rises/falls a touch — same slow, lava-lamp breathing as the
+   screens above (keeps the −50 %/−50 % centring inside the keyframes) */
+@keyframes footer-bloom {
+  0%, 100% { transform: translate(-50%, -50%) translate3d(-6%, 4%, 0) scale(1); }
+  50%      { transform: translate(-50%, -50%) translate3d(6%, -6%, 0) scale(1.18); }
 }
 
 /* the dotted texture rides *above* the bloom (`::before`), and below the content
@@ -1131,15 +1488,19 @@ section { position: relative; overflow: hidden; }
   align-items: center;
   height: 28px;
   padding: 0 8px;
-  background: transparent;
+  /* solid grey plate per the design (node `2579:87391`): the same #7d818a as
+     the footer base, so it is invisible on the flat field but masks the dot
+     grid and the warm bloom behind the link. */
+  background: var(--grey);
   color: #fff;
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-decoration: none;
   transition: background 0.2s;
 }
-.footer__links a:hover { background: rgba(255, 255, 255, 0.14); }
+.footer__links a:hover { background: #8b8f97; }
 .footer__links .brk { font-size: 20px; line-height: 1; color: #fff; }
 
 .footer__socials { display: flex; align-items: center; gap: 30px; }
@@ -1172,6 +1533,27 @@ section { position: relative; overflow: hidden; }
   color: #fff;
 }
 .footer__wordmark .brk { font-size: 0.887em; }
+
+/* ---------- Footer reveal ----------
+   The footer is pinned behind the page and the last screen scrolls up off it, so
+   it looks like it rolls out from under the content as you reach the bottom. The
+   document reserves exactly the footer's height (`--footer-h`, measured in
+   main.js) as bottom padding; `main` is lifted above the fixed footer and, being
+   opaque, hides it until the content has scrolled past. Progressive: the class
+   is added only by JS, so with no script `--footer-h` stays 0 and the footer is
+   simply static at the end of the document. */
+html.footer-reveal .footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+}
+html.footer-reveal main {
+  position: relative;
+  z-index: 1;
+}
+html.footer-reveal body { padding-bottom: var(--footer-h, 0px); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
@@ -1209,9 +1591,40 @@ section { position: relative; overflow: hidden; }
      the bottom block `margin-top: auto` splits the leftover space evenly — the
      design's balance (a slightly larger gap above the field than below the CTA,
      wordmark flush to the edge) falls out of that. */
-  .hero { padding-bottom: 12px; }
+  .hero { padding-bottom: 4px; }
+  /* Phone hero field: the phone frame (`Desktop_1 - 1`, 414×896) recomposes the
+     grey glows as its own `b_mob` group (`bg-hero-mob.svg`) instead of reflowing
+     the desktop `bg-hero.svg`, so on phones the stretched desktop field reads
+     wrong (too dark in the top-left, warm spot misplaced). Swap in the phone's
+     exact field for the whole grey pair (hero + «О нас») — it stays
+     viewport-locked, so their seam remains invisible. */
+  .hero,
+  .section--dark {
+    background:
+      var(--dots-on-dark),
+      url("../img/bg-hero-mob.svg") center / 100% 100% no-repeat,
+      var(--grey);
+    background-attachment: fixed, fixed;
+  }
   .hero__wrap { gap: clamp(32px, 6vh, 58px); }
-  .hero__bottom { margin-top: auto; padding-top: 18px; }
+  /* Hero field — the phone mockup (`Group 586` = 2579:174327, 414 → 374×230) is a
+     tall panel, not a shorter desktop strip: its tagline sits 30px from the top
+     and the +/chip row is pinned 20px above the bottom edge, leaving the design's
+     big gap (~110px) between them. Flex column + auto margin reproduces that gap
+     at any width while min-height pins the panel to the mockup's height
+     (230px @414 ≈ 55.5vw) and caps there, scaling down on narrower phones. */
+  .hero__field {
+    display: flex;
+    flex-direction: column;
+    min-height: min(230px, 55.5vw);
+    padding: 30px 24px 20px;
+  }
+  .hero__field-row { margin-top: auto; }
+  /* the phone mockup keeps the tagline at the desktop 20px (it shrinks only via
+     our own clamp) — restores the mockup's two-line wrap «…утверждения. /
+     Изучайте источники.» instead of three words per line at 15px */
+  .hero__tagline { font-size: 20px; }
+  .hero__bottom { margin-top: auto; padding-top: 18px; padding-bottom: 12px; }
   .nav__pill { position: relative; gap: 21px; padding: 0 20px; max-width: calc(100vw - 24px); }
   .nav__burger { display: inline-flex; }
 
@@ -1260,11 +1673,81 @@ section { position: relative; overflow: hidden; }
   .card__media--how { justify-self: center; }
   .card__img { max-width: 220px; margin-inline: auto; }
 
+  /* Once the stack is built (JS), the tab widget gives way to it: the tab card
+     is hidden and the unfolded stack takes its place, 50px between cards. */
+  .is-stacked .card { display: none; }
+  .is-stacked .mstack {
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+    margin-top: clamp(30px, 4.5vw, 56px);
+  }
+
   .about__content { align-self: stretch; max-width: none; }
 
-  .quote-card { flex-basis: 84vw; }
+  /* Testimonials — the design's phone screen (`Desktop_1 - 4`) is a single
+     centred column of full-width quote cards 40px apart (rounded 15px `#303030`
+     70 %), not the desktop marquee: the rails drop their tracking/animation,
+     their clone copies are hidden, and the duplicate rating dots go (the phone
+     card shows only avatar + name + «отзыв» + quote). */
+  .who__rails { gap: 40px; padding-inline: 20px; }
+  .rail {
+    flex-direction: column;
+    width: auto;
+    gap: 40px;
+    animation: none;
+  }
+  .rail--a { margin-left: 0; }
+  .rail__clone { display: none; }
+  .quote-card {
+    width: 100%;
+    flex: none;
+    margin-right: 0;
+    gap: 34px;
+  }
+  .rating { display: none; }
 
-  .footer__top { flex-direction: column; align-items: flex-start; }
+  /* Footer — phone layout (design «Desktop_1 - footer», 414×896): the footer
+     fills a whole screen; the link strip folds into a centred vertical column
+     with a 6px dot between rows, the socials centre, and the wordmark sits on
+     the bottom edge. The warm bloom is a full-width ellipse anchored near the
+     bottom (design `Ellipse 269`: 414×709 at y=579 of 896). */
+  .footer {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(120px, 19vh, 180px);
+    padding-bottom: clamp(40px, 7vh, 64px);
+  }
+  .footer::before {
+    left: 50%;
+    top: 104.2%;
+    width: 100%;
+    height: 79.1%;
+  }
+  .footer__top {
+    flex-direction: column;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: clamp(90px, 15vh, 140px);
+  }
+  .footer__links {
+    flex-direction: column;
+    align-items: center;
+    margin-left: 0;
+    top: 0;
+  }
+  .footer__links li { flex-direction: column; align-items: center; }
+  /* the design's phone links are larger than the desktop strip (16px vs 12px),
+     so the mono labels keep the same optical size as the mockup */
+  .footer__links a { font-size: 16px; }
+  /* the separators turn into dots *above* each following link (design) */
+  .footer__links li + li::before { margin: clamp(16px, 2.4vh, 20px) auto; }
+  .footer__socials { justify-content: center; }
+  .footer__wordmark {
+    margin-top: auto;
+    padding: 0 0 0 0.17em;
+  }
 }
 
 @media (max-width: 560px) {
@@ -1280,4 +1763,15 @@ section { position: relative; overflow: hidden; }
   .rail { animation: none; }
   .nav__links { transition: none; }
   .who__rails { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* keep the glow but calm it down — do NOT remove it, or the background
+     looks frozen for anyone whose OS has "Reduce motion" switched on. These
+     are still long, but short enough that the drift is perceptible (a 140s/190s
+     loop read as a still image, which is exactly what "фон статичный" meant). */
+  .hero::before, .section--dark::before, .faq::before, .who::before,
+  .adv:not(.is-scrolly)::before, .how:not(.is-scrolly)::before,
+  .scrolly__panel::before { animation-duration: 70s, 40s; }
+  .hero::after, .section--dark::after, .faq::after, .who::after,
+  .adv:not(.is-scrolly)::after, .how:not(.is-scrolly)::after,
+  .scrolly__panel::after { animation-duration: 95s, 52s; }
+  .footer::before { animation-duration: 80s; }
 }

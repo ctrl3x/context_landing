@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Arsenal:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=mobstack1" />
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -59,9 +59,9 @@
             </span>
           </p>
           <div class="hero__field-row">
-            <span class="hero__plus" aria-hidden="true">+</span>
+            <span class="hero__plus" aria-hidden="true"><svg viewBox="0 0 15 15" width="15" height="15" fill="none" aria-hidden="true"><path d="M1 7.43467H13.8694M7.43469 13.8693V1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="chip">
-              <svg class="chip__icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 2v5h5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <svg class="chip__icon" viewBox="0 0 14 18" width="14" height="18" fill="none" aria-hidden="true"><path d="M13.7436 5.6637C13.9077 5.83244 14 6.06132 14 6.3V15.3C14 16.0161 13.7234 16.7028 13.2312 17.2092C12.7389 17.7155 12.0712 18 11.375 18H2.625C1.92881 18 1.26113 17.7155 0.768845 17.2092C0.276562 16.7028 0 16.0161 0 15.3V2.7C0 1.98392 0.276562 1.29716 0.768845 0.790812C1.26113 0.284464 1.92881 0 2.625 0H7.875C8.10688 0 8.33 0.0945 8.49362 0.2637L13.7436 5.6637ZM7.875 4.5C7.875 4.97739 8.05937 5.43523 8.38756 5.77279C8.71575 6.11036 9.16087 6.3 9.625 6.3H12.25L7.875 1.8V4.5ZM4.375 9C4.14294 9 3.92038 9.09482 3.75628 9.2636C3.59219 9.43239 3.5 9.6613 3.5 9.9C3.5 10.1387 3.59219 10.3676 3.75628 10.5364C3.92038 10.7052 4.14294 10.8 4.375 10.8H9.625C9.85706 10.8 10.0796 10.7052 10.2437 10.5364C10.4078 10.3676 10.5 10.1387 10.5 9.9C10.5 9.6613 10.4078 9.43239 10.2437 9.2636C10.0796 9.09482 9.85706 9 9.625 9H4.375ZM9.625 12.6H4.375C4.14294 12.6 3.92038 12.6948 3.75628 12.8636C3.59219 13.0324 3.5 13.2613 3.5 13.5C3.5 13.7387 3.59219 13.9676 3.75628 14.1364C3.92038 14.3052 4.14294 14.4 4.375 14.4H9.625C9.85706 14.4 10.0796 14.3052 10.2437 14.1364C10.4078 13.9676 10.5 13.7387 10.5 13.5C10.5 13.2613 10.4078 13.0324 10.2437 12.8636C10.0796 12.6948 9.85706 12.6 9.625 12.6Z" fill="currentColor"/></svg>
               Текстовый файл
             </span>
           </div>
@@ -85,7 +85,7 @@
 
       <div class="hero__bottom">
         <h1 class="hero__title">
-          <span class="brk">[</span><span class="hero__title-word">контекст</span><span class="brk">]</span>
+          <span class="brk">[</span><span class="hero__title-word" data-drum-word aria-hidden="true">контекст</span><span class="brk">]</span><span class="sr-only">контекст</span>
         </h1>
       </div>
     </section>
@@ -139,7 +139,7 @@
               </ul>
 
               <div class="card__text" role="tabpanel" data-text>
-                <p data-desc>Вставьте новость, цитату, статистику или громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и подготовит результат проверки.</p>
+                <p data-desc>Вставьте новость, цитату, статистику или&nbsp;громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и&nbsp;подготовит результат проверки.</p>
               </div>
             </div>
           </div>
@@ -260,36 +260,46 @@
             <ul class="card__list card__list--steps" role="tablist" aria-label="Этапы проверки">
               <li role="presentation">
                 <button type="button" role="tab" aria-selected="true" class="tab tab--step is-active" data-tab="0">
-                  <span class="tab__num">01/05</span>
-                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__num"><span class="tab__num-cur">01</span><span class="tab__num-rest">/05</span></span>
+                  <span class="tab__check" aria-hidden="true">
+                    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M4.3 7.4 6.4 9.3 9.8 5.3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
                   <span class="tab__label">ввод</span>
                 </button>
               </li>
               <li role="presentation">
                 <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="1">
-                  <span class="tab__num">02/05</span>
-                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__num"><span class="tab__num-cur">02</span><span class="tab__num-rest">/05</span></span>
+                  <span class="tab__check" aria-hidden="true">
+                    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M4.3 7.4 6.4 9.3 9.8 5.3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
                   <span class="tab__label">поиск</span>
                 </button>
               </li>
               <li role="presentation">
                 <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="2">
-                  <span class="tab__num">03/05</span>
-                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__num"><span class="tab__num-cur">03</span><span class="tab__num-rest">/05</span></span>
+                  <span class="tab__check" aria-hidden="true">
+                    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M4.3 7.4 6.4 9.3 9.8 5.3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
                   <span class="tab__label">данные</span>
                 </button>
               </li>
               <li role="presentation">
                 <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="3">
-                  <span class="tab__num">04/05</span>
-                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__num"><span class="tab__num-cur">04</span><span class="tab__num-rest">/05</span></span>
+                  <span class="tab__check" aria-hidden="true">
+                    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M4.3 7.4 6.4 9.3 9.8 5.3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
                   <span class="tab__label">скоринг</span>
                 </button>
               </li>
               <li role="presentation">
                 <button type="button" role="tab" aria-selected="false" class="tab tab--step" data-tab="4">
-                  <span class="tab__num">05/05</span>
-                  <span class="tab__check" aria-hidden="true"></span>
+                  <span class="tab__num"><span class="tab__num-cur">05</span><span class="tab__num-rest">/05</span></span>
+                  <span class="tab__check" aria-hidden="true">
+                    <svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M4.3 7.4 6.4 9.3 9.8 5.3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
                   <span class="tab__label">вывод</span>
                 </button>
               </li>
@@ -300,8 +310,8 @@
             </div>
 
             <div class="card__text" role="tabpanel" data-text>
-              <p data-desc>Добавьте новость, цитату, статистику или научное утверждение, которое хотите проверить.</p>
-              <p data-desc2>Сервис принимает тезис в свободной форме и использует его как основу для поиска.</p>
+              <p data-desc>Добавьте новость, цитату, статистику или&nbsp;научное утверждение, которое хотите проверить.</p>
+              <p data-desc2>Сервис принимает тезис в свободной форме и использует его как основу<br>для поиска.</p>
             </div>
           </div>
         </div>
@@ -370,7 +380,7 @@
           <aside class="contact" id="contacts">
             <h3 class="contact__title">Связаться с<br />сервисом <span class="brand">КОНТЕКСТ</span></h3>
             <div class="contact__card">
-              <p class="contact__lead">Вопросы, предложения и заявки на бета-тест</p>
+              <p class="contact__lead">Вопросы, предложения<br />и заявки на бета-тест</p>
               <p class="contact__note">Мы отвечаем лично и используем контакт только для связи.</p>
               <form class="contact__form" novalidate>
                 <label class="field">
@@ -399,9 +409,11 @@
                     <a class="consent__text consent__link" href="privacy.html">Политика конфиденциальности</a>
                   </div>
                 </div>
-                <button type="submit" class="btn btn--outline contact__submit">
+                <button type="submit" class="btn btn--send contact__submit">
                   <span class="btn__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="12" height="12"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                    <svg viewBox="0 0 30 30" width="30" height="30">
+                      <path d="M15 0C23.2843 0 30 6.7157 30 15C30 23.2843 23.2843 30 15 30C6.7157 30 0 23.2843 0 15C0 6.7157 6.7157 0 15 0ZM16.8438 7.9287C16.4533 7.5383 15.8202 7.5385 15.4297 7.9287C15.0392 8.3192 15.0392 8.9522 15.4297 9.3428L20.0859 14H6.7109V16H20.0859L15.4297 20.6572C15.0392 21.0478 15.0392 21.6808 15.4297 22.0713C15.8202 22.4615 16.4533 22.4617 16.8438 22.0713L23.207 15.707C23.5976 15.3165 23.5976 14.6835 23.207 14.293L16.8438 7.9287Z" fill="#fff" />
+                    </svg>
                   </span>
                   Отправить
                 </button>
@@ -457,12 +469,12 @@
     </div>
 
     <h2 class="footer__wordmark">
-      <span class="brk">[</span><span class="footer__wordmark-word">контекст</span><span class="brk">]</span>
+      <span class="brk">[</span><span class="footer__wordmark-word" data-drum-word>контекст</span><span class="brk">]</span>
     </h2>
   </footer>
 
   <script src="assets/js/tiles-data.js" defer></script>
   <script src="assets/js/tile-anim.js" defer></script>
-  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/main.js?v=mobstack1" defer></script>
 </body>
 </html>

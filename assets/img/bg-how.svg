@@ -1,0 +1,16 @@
+<!-- Background glows reconstructed from Figma «СП_» (the «пятна» /
+«b» ellipse group of the screen). Each ellipse keeps its exact size, rotation
+and linear-gradient stops; the 64.8px (hero 119.1px) layer blur is approximated
+with an feGaussianBlur so the flat-CSS build matches the mockup. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="g0" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#7d818a" stop-opacity="0.4"/><stop offset="0.6396" stop-color="#ffffff" stop-opacity="0.7"/><stop offset="1" stop-color="#7d818a" stop-opacity="0.4"/></linearGradient>
+    <linearGradient id="g1" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#7d818a" stop-opacity="0.2"/><stop offset="0.4057" stop-color="#7d818a" stop-opacity="0.2"/><stop offset="0.6092" stop-color="#ffffff" stop-opacity="0.6"/><stop offset="1" stop-color="#fc6030" stop-opacity="0.2"/></linearGradient>
+    <filter id="b" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="30"/></filter>
+  </defs>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <g filter="url(#b)">
+    <ellipse cx="310.221" cy="361.554" rx="310.221" ry="361.554" transform="matrix(-0.91423 0.405195 0.405195 0.91423 1103.99 -97.763)" fill="url(#g0)" fill-opacity="0.6"/>
+    <ellipse cx="300.31" cy="343.743" rx="300.31" ry="343.743" transform="matrix(0.965926 0.258819 -0.258819 0.965926 111.934 -63)" fill="url(#g1)" fill-opacity="0.8"/>
+  </g>
+</svg>

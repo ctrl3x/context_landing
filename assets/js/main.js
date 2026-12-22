@@ -19,25 +19,25 @@
         tile: "adv-1",
         img: "assets/img/adv-1.png",
         alt: "Одно окно для проверки",
-        desc: 'Вставьте новость, цитату, статистику или громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и подготовит результат проверки.'
+        desc: 'Вставьте новость, цитату, статистику или\u00A0громкое утверждение. <span class="brand">КОНТЕКСТ</span> самостоятельно соберёт источники и\u00A0подготовит результат проверки.'
       },
       {
         tile: "adv-2",
         img: "assets/img/adv-2.png",
         alt: "ИИ-поиск",
-        desc: 'Сервис найдёт связанные научные исследования и поможет быстро перейти от утверждения к первоисточникам.'
+        desc: 'Сервис найдёт связанные научные исследования и поможет быстро перейти<br>от утверждения к первоисточникам.'
       },
       {
         tile: "adv-3",
         img: "assets/img/adv-3.png",
         alt: "Скоринг",
-        desc: 'Сервис показывает степень надёжности утверждения по понятной шкале и дополняет оценку кратким объяснением.'
+        desc: 'Сервис показывает степень надёжности утверждения по понятной шкале<br>и дополняет оценку кратким объяснением.'
       },
       {
         tile: "adv-4",
         img: "assets/img/adv-4.png",
         alt: "Понятный инструмент",
-        desc: '<span class="brand">КОНТЕКСТ</span> делает фактчекинг не закрытой экспертизой, а инструментом, которым можно пользоваться самостоятельно.<br><br>Вы получаете быстрый фактчекинг с понятным объяснением.'
+        desc: '<span class="brand">КОНТЕКСТ</span> делает фактчекинг не\u00A0закрытой экспертизой, а инструментом, которым можно пользоваться самостоятельно.<br><br>Вы получаете быстрый фактчекинг<br>с понятным объяснением.'
       }
     ],
     how: [
@@ -45,22 +45,22 @@
         tile: "step-1",
         img: "assets/img/step-1.png",
         alt: "Ввод тезиса",
-        desc: "Добавьте новость, цитату, статистику или научное утверждение, которое хотите проверить.",
-        desc2: "Сервис принимает тезис в свободной форме и использует его как основу для поиска."
+        desc: "Добавьте новость, цитату, статистику или\u00A0научное утверждение, которое хотите проверить.",
+        desc2: "Сервис принимает тезис в свободной форме и использует его как основу<br>для поиска."
       },
       {
         tile: "step-2",
         img: "assets/img/step-2.png",
         alt: "Поиск источников",
-        desc: '<span class="brand">КОНТЕКСТ</span> подберёт исследования и публикации, связанные с утверждением.',
-        desc2: "Сервис помогает быстро перейти от громкого заявления к его возможным первоисточникам"
+        desc: '<span class="brand">КОНТЕКСТ</span> подберёт исследования<br>и публикации, связанные с утверждением.',
+        desc2: "Сервис помогает быстро перейти<br>от громкого заявления к его возможным первоисточникам."
       },
       {
         tile: "step-3",
         img: "assets/img/step-3.png",
         alt: "Сравнение данных",
-        desc: "Сервис сравнивает содержание тезиса с результатами найденных исследований:",
-        desc2: "что именно проверяли, на какой группе участников и в каких условиях"
+        desc: "Сервис сравнивает содержание тезиса с\u00A0результатами найденных исследований:",
+        desc2: "что именно проверяли, на какой группе участников и в каких условиях."
       },
       {
         tile: "step-4",
@@ -74,7 +74,7 @@
         img: "assets/img/step-5.png",
         alt: "Формирование вывода",
         desc: "Проверка представлена по понятной структуре:",
-        desc2: "тезис → источник → метод → ограничение → вывод<br><br>Вы видите не только итоговую оценку, но и основания, на которых она построена"
+        desc2: "тезис → источник → метод → ограничение → вывод<br><br>Вы видите не только итоговую оценку,<br>но и&nbsp;основания, на которых она построена."
       }
     ]
   };
@@ -165,6 +165,101 @@
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-tabs]"), setupTabs);
 
+  /* ---------- Mobile: unfold the tab cards ----------
+     On phones the design drops the tab widget entirely and shows every item as
+     its own white card (illustration + numbered title + copy), 50px apart — all
+     four advantages and all five steps at once. The stack is rebuilt from the
+     very same data (DATA) and markup (the tab labels / numbers / checks), so
+     there is one source of truth, and it is swapped in below 780px by toggling
+     `is-stacked` on the section (see the stylesheet). Without JS the tab widget
+     stays as the fallback. */
+  function buildStack(key) {
+    var card = document.querySelector('[data-tabs="' + key + '"]');
+    var items = DATA[key];
+    if (!card || !items) return null;
+    var tabs = Array.prototype.slice.call(card.querySelectorAll(".tab"));
+    var isSteps = key === "how";
+
+    var stack = document.createElement("div");
+    stack.className = "mstack";
+    stack.setAttribute("data-stack", key);
+
+    tabs.forEach(function (tab, i) {
+      var item = items[i];
+      if (!item) return;
+
+      var mcard = document.createElement("article");
+      mcard.className = "mcard";
+
+      /* numbered head — num (+ the step's done-check) + label, lifted from the
+         tab so the labels and the two-part fraction stay in one place */
+      var head = document.createElement("div");
+      head.className = "mcard__head";
+      var num = tab.querySelector(".tab__num");
+      if (num) {
+        var mn = document.createElement("span");
+        mn.className = "mcard__num";
+        mn.innerHTML = num.innerHTML;
+        head.appendChild(mn);
+      }
+      var check = tab.querySelector(".tab__check");
+      if (isSteps && check) head.appendChild(check.cloneNode(true));
+      var label = tab.querySelector(".tab__label");
+      if (label) {
+        var ml = document.createElement("span");
+        ml.className = "mcard__label";
+        ml.textContent = label.textContent;
+        head.appendChild(ml);
+      }
+
+      var media = document.createElement("div");
+      media.className = "mcard__media";
+      var img = document.createElement("img");
+      img.className = "mcard__img";
+      img.src = item.img;
+      img.width = isSteps ? 256 : 200;
+      img.height = isSteps ? 256 : 200;
+      img.alt = item.alt || "";
+      media.appendChild(img);
+
+      var text = document.createElement("div");
+      text.className = "mcard__text";
+      text.innerHTML = "<p>" + item.desc + "</p>" +
+        (item.desc2 ? "<p>" + item.desc2 + "</p>" : "");
+
+      mcard.appendChild(head);
+      mcard.appendChild(media);
+      mcard.appendChild(text);
+      stack.appendChild(mcard);
+    });
+
+    card.parentNode.insertBefore(stack, card.nextSibling);
+    return stack;
+  }
+
+  var stackQuery = window.matchMedia && window.matchMedia("(max-width: 780px)");
+  var stacks = ["adv", "how"].map(function (key) {
+    var card = document.querySelector('[data-tabs="' + key + '"]');
+    var stack = buildStack(key);
+    if (!card || !stack) return null;
+    return { section: card.closest("section") || card.parentNode, stack: stack };
+  }).filter(Boolean);
+
+  if (stacks.length) {
+    var applyStacks = function () {
+      var on = !!(stackQuery && stackQuery.matches);
+      stacks.forEach(function (s) {
+        s.section.classList.toggle("is-stacked", on);
+      });
+    };
+    applyStacks();
+    if (stackQuery) {
+      if (stackQuery.addEventListener) stackQuery.addEventListener("change", applyStacks);
+      else if (stackQuery.addListener) stackQuery.addListener(applyStacks);
+    }
+    window.addEventListener("resize", applyStacks);
+  }
+
   /* ---------- Hero tagline typewriter ----------
      Types the slogan into the live layer one character at a time, holds the
      finished line for a beat, then erases it at the same speed and starts over.
@@ -199,6 +294,136 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(startTyping, startTyping);
       else startTyping();
     }
+  }
+
+  /* ---------- Wordmark wheels: one "click" per letter, on scroll ----------
+     Used by the hero wordmark and the footer [КОНТЕКСТ] alike.
+     Each letter of «[контекст]» becomes a wheel of a combination lock that
+     ticks exactly once — from the letter... to the same letter (К → К) — when
+     the page is scrolled down, letter by letter, К first → Т last. The wheel is
+     a clipping window (see `.drum*` in the stylesheet) holding a reel with three
+     copies of the letter; rolling it by one glyph reads as a mechanical click
+     with no other letter ever showing, and it lands back on itself. A hidden
+     twin (.drum__ghost) keeps the design metrics, so nothing reflows.
+     Progressive: the plain word in the HTML is what a script-less / reduced-
+     motion visitor sees. The hero word arms from the top of the page; the
+     footer word is pinned behind the page until the end (see “Footer reveal”),
+     so it arms over the final screenful and lands fully clicked at the bottom. */
+  var drumReduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var drumWords = document.querySelectorAll("[data-drum-word]");
+  if (drumWords.length && !drumReduce.matches) {
+    var initDrumWord = function (drumWord, isFooter) {
+      var COPIES = 3;      /* the reel is the same letter repeated: one glyph = one click */
+      var letters = drumWord.textContent.replace(/\s+/g, "").split("");
+      var drums = [];      /* the wheels, in reading order */
+
+      drumWord.textContent = "";
+      letters.forEach(function (ch) {
+        var drum = document.createElement("span");
+        drum.className = "drum";
+        /* invisible twin: gives the wheel its width and its baseline, so the
+           wordmark keeps the very metrics it had as plain text */
+        var ghost = document.createElement("span");
+        ghost.className = "drum__ghost";
+        ghost.textContent = ch;
+        var reel = document.createElement("span");
+        reel.className = "drum__reel";
+        for (var c = 0; c < COPIES; c++) {
+          var glyph = document.createElement("span");
+          glyph.className = "drum__glyph";
+          glyph.textContent = ch;
+          reel.appendChild(glyph);
+        }
+        drum.appendChild(ghost);
+        drum.appendChild(reel);
+        drumWord.appendChild(drum);
+        drums.push(drum);
+      });
+
+      /* The wheels are driven **by scroll position**, not by a timer: every
+         DRUM_PX_PER_LETTER of downward travel arms the next wheel (К first →
+         Т last), and scrolling back up rolls them home in reverse. So a small
+         nudge only arms the first letter — the rest wait for the scroll to
+         carry them in. The armed wheel does not roll at once, though: each one
+         is queued behind the previous roll with a chained transition delay, so
+         the letters click over one after another in a tight, mechanical wave.
+         The next wheel starts DRUM_OVERLAP_MS before the one before it lands —
+         with a roll of DRUM_ROLL_MS the letters are only DRUM_ROLL_MS −
+         DRUM_OVERLAP_MS apart, so the cascade flows into itself instead of
+         pausing between clicks. A "clicked" wheel lands one glyph down on an
+         identical copy, so it reads exactly like a resting one. DRUM_ROLL_MS
+         must match the `.drum__reel` transition in the stylesheet. */
+      var DRUM_PX_PER_LETTER = 64;
+      var DRUM_ROLL_MS = 480;  /* one roll — long enough that each click reads */
+      var DRUM_OVERLAP_MS = 240; /* the next letter starts this long before the previous lands */
+      /* Hero word arms from where the page sat when the script ran (the top);
+         the footer word is pinned behind the page until the very end, so it
+         arms over the final screenful and lands fully clicked at the bottom. */
+      var heroAnchor = window.scrollY; /* the hero word arms from where the page sat */
+      var mainEl = document.querySelector("main");
+      var footEl = document.querySelector(".footer");
+      /* How many wheels should be rolled down right now. The hero word counts
+         scroll distance from the top; the footer word follows its own reveal —
+         the fixed footer is uncovered from behind `main`, so its progress is
+         the exposed slice over the footer's height (0 → 1). Reading live rects
+         keeps it correct no matter how the document height settles. */
+      var drumWant = function () {
+        if (!isFooter) {
+          return Math.floor((window.scrollY - heroAnchor) / DRUM_PX_PER_LETTER);
+        }
+        if (!mainEl || !footEl) return 0;
+        var fh = footEl.getBoundingClientRect().height || 1;
+        var exposed = window.innerHeight - mainEl.getBoundingClientRect().bottom;
+        return Math.round(Math.max(0, Math.min(1, exposed / fh)) * letters.length);
+      };
+      var drumTicked = 0;              /* how many wheels are currently rolled down */
+      var drumChainEnd = 0;            /* when the roll playing right now is due to finish */
+      var drumDir = 0;                 /* +1 rolling down, -1 rolling back home */
+
+      var drumNow = function () { return (window.performance || Date).now(); };
+
+      /* Roll one wheel, queued behind whatever is still rolling: a change of
+         direction starts at once, otherwise this roll waits out all but the
+         last DRUM_OVERLAP_MS of the previous one — so the next letter picks up
+         just before the last finishes and the click cascade overlaps. */
+      var drumRoll = function (index, tick) {
+        var now = drumNow();
+        var dir = tick ? 1 : -1;
+        if (dir !== drumDir) { drumDir = dir; drumChainEnd = now; }
+        var delay = Math.max(0, drumChainEnd - now);
+        var wheel = drums[index];
+        /* The transition lives on `.drum__reel`, not on the wheel, so the delay
+           must be handed down as a custom property the reel reads. */
+        wheel.style.setProperty("--drum-delay", delay + "ms");
+        wheel.classList.toggle("is-ticked", tick);
+        drumChainEnd = now + delay + DRUM_ROLL_MS - DRUM_OVERLAP_MS;
+      };
+
+      var drumSync = function () {
+        var want = drumWant();
+        want = Math.max(0, Math.min(letters.length, want));
+        while (drumTicked < want) {
+          drumRoll(drumTicked, true);
+          drumTicked++;
+        }
+        while (drumTicked > want) {
+          drumTicked--;
+          drumRoll(drumTicked, false);
+        }
+      };
+      drumSync();
+      window.addEventListener("scroll", drumSync, { passive: true });
+      window.addEventListener("resize", drumSync);
+      /* The footer's height (and so the slice it is uncovered over) settles
+         only after the webfont and the last layout pass — re-check once it does. */
+      window.addEventListener("load", drumSync);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drumSync);
+    };
+
+    var footerEl = document.querySelector(".footer");
+    drumWords.forEach(function (wordEl) {
+      initDrumWord(wordEl, !!(footerEl && footerEl.contains(wordEl)));
+    });
   }
 
   /* ---------- Hero CTA: «swipe to start» ----------
@@ -520,6 +745,7 @@
       originals.forEach(function (node) {
         var clone = node.cloneNode(true);
         clone.setAttribute("aria-hidden", "true");
+        clone.classList.add("rail__clone");
         track.appendChild(clone);
       });
     }
@@ -582,6 +808,59 @@
         else if (wide.addListener) wide.addListener(onWide);
       }
     }
+  }
+
+  /* ---------- Footer reveal ----------
+     The footer is fixed behind the page (see the stylesheet); reserve its exact
+     height as body padding so the document ends the moment the footer is fully
+     revealed, and keep that in step with resize / webfont swap / content
+     reflow. `position: fixed` is only switched on once this class is added, so
+     a script-less page keeps the footer in normal flow. */
+  var footer = document.querySelector(".footer");
+  if (footer) {
+    document.documentElement.classList.add("footer-reveal");
+    var setFooterHeight = function () {
+      document.documentElement.style.setProperty("--footer-h", footer.offsetHeight + "px");
+    };
+    setFooterHeight();
+    window.addEventListener("resize", setFooterHeight);
+    window.addEventListener("load", setFooterHeight);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setFooterHeight);
+    if (window.ResizeObserver) new ResizeObserver(setFooterHeight).observe(footer);
+    /* Keyboard focus can land on a footer link while it is still tucked behind
+       the page (a fixed element is always "in view", so the browser will not
+       scroll it into sight). Bring the footer fully out when that happens. */
+    var main = document.querySelector("main");
+    if (main) {
+      footer.addEventListener("focusin", function () {
+        if (main.getBoundingClientRect().bottom > footer.getBoundingClientRect().top + 1) {
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        }
+      });
+    }
+  }
+
+  /* ---------- How-it-works card: step list ↔ description ----------
+     In the design the step list (five rows) and the description share one top
+     edge. That edge sits 60px below the card's top (Figma `Frame 01`: the list
+     and the description both start at y=60 in a 300px card), NOT centred on the
+     256px illustration — centring it read too low. The grid cell already starts
+     at the card's top padding, so we only add the remainder. Applied on desktop
+     only via `--how-indent` (see the stylesheet); without JS it stays 0. */
+  var howCard = document.querySelector(".card--how");
+  if (howCard) {
+    var howList = howCard.querySelector(".card__list--steps");
+    var howMedia = howCard.querySelector(".card__media--how");
+    var setHowIndent = function () {
+      if (!howList || !howMedia) return;
+      var padTop = parseFloat(getComputedStyle(howCard).paddingTop) || 0;
+      var indent = Math.max(0, Math.round(60 - padTop));
+      howCard.style.setProperty("--how-indent", indent + "px");
+    };
+    setHowIndent();
+    window.addEventListener("resize", setHowIndent);
+    window.addEventListener("load", setHowIndent);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHowIndent);
   }
 
   /* ---------- Contact form (demo) ---------- */
